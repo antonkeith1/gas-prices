@@ -1,0 +1,30 @@
+# Place lists
+
+`places/` holds the place names the Gas Fund app searches: one file for every 0.1 degree square of Colorado
+(`399_-1053.json` is 39.9 to 40.0 north, 105.3 to 105.2 west) and `index.json`, which gives each square's number of
+places and version. A phone downloads only the squares it needs.
+
+## Making them again
+
+Overture publishes new data every month and keeps only the last two releases, so change the date in `fetch.py` (`R`) and
+in `build_places.py` (`VERSION`) first.
+
+```
+pip install pyarrow pandas shapely
+python3 fetch.py                                             # about 1 minute
+python3 build_places.py co extra.json ../places              # about 2 minutes
+node bundle.mjs ../places "<App files>/areas"                # the Boulder squares that come with the app
+node score.mjs "<App files>/place-search.js" ../places       # the test searches
+```
+
+- `extra.json`: corrections written by hand for Boulder. `drop` is wrong or closed places, `nicknames` is what people
+  call a place, `areas` is parts of town. Entries marked `anywhere` are used in every square.
+- `queries.txt`: test searches used while tuning. `queries-fresh.txt` was written afterwards.
+- Another state: change the box in `fetch.py` and `STATE` in `build_places.py`. `index.json` has to list all states' squares.
+
+## Sources and license
+
+Overture Maps Foundation, release 2026-12-16: places (CDLA-Permissive-2.0; Foursquare places Apache-2.0; All the Places
+CC0-1.0), and streets, parks, buildings and neighborhoods from OpenStreetMap contributors (ODbL 1.0). The lists in `places/`
+are available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Overture's address file is not used,
+because Colorado's part of it is marked proprietary.
