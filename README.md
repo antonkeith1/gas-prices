@@ -1,7 +1,15 @@
-# Gas prices
+# gas-prices
 
-Weekly average gas prices from the U.S. Energy Information Administration (EIA), copied to
-`prices.json` by a scheduled job. EIA does not endorse this project.
+Weekly average gas prices for US cities, states and regions, copied to `prices.json` by a
+scheduled job (Monday, Tuesday and Wednesday evenings).
 
-The job needs a free EIA key saved as a repository secret named `EIA_API_KEY`.
-To run it by hand: Actions, Update gas prices, Run workflow.
+| Order | Source | Covers | Key (repository secret) |
+|---|---|---|---|
+| 1 | U.S. Energy Information Administration (EIA) | 10 cities, 9 states, all regions | `EIA_API_KEY` |
+| 2 | EIA prices via FRED, Federal Reserve Bank of St. Louis | 5 regions and the US | `FRED_API_KEY` |
+
+The second source is used only when the first does not answer. If neither does, the file stays as
+it was and the run fails. To run the job by hand: Actions, Update gas prices, Run workflow.
+
+This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of
+St. Louis. EIA does not endorse it either.

@@ -1,5 +1,8 @@
-// Copies EIA's weekly average gas prices into prices.json, for the Gas Fund app to read.
-// The EIA key comes from the repository secret EIA_API_KEY and is never written anywhere.
+// Copies weekly average gas prices into prices.json, for the Gas Fund app to read.
+//   1. EIA, the US government source: 10 cities, 9 states, every region.
+//   2. If EIA doesn't answer: the St. Louis Fed (FRED), which has EIA's prices for 5 regions and the US.
+//   3. If neither answers: prices.json stays as it was, and the run fails so GitHub sends an email.
+// Keys come from the repository secrets EIA_API_KEY and FRED_API_KEY and are never written anywhere.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -11,58 +14,107 @@ const AREAS = [
   'SCA', 'SCO', 'SFL', 'SMA', 'SMN', 'SNY', 'SOH', 'STX', 'SWA', // states
   'R1X', 'R1Y', 'R1Z', 'R10', 'R20', 'R30', 'R40', 'R5XCA', 'R50', 'NUS', // regions and the US
 ];
+const FRED = { R10: 'EC', R20: 'MW', R30: 'GC', R40: 'RM', R50: 'WC', NUS: '' }; // as in GASREGRMW
 
-const key = process.env.EIA_API_KEY;
-if (!key) throw new Error('Add the EIA_API_KEY secret first: Settings, Secrets and variables, Actions.');
+const { EIA_API_KEY, FRED_API_KEY } = process.env;
+const hide = (text) => [EIA_API_KEY, FRED_API_KEY].filter(Boolean).reduce((t, key) => t.split(key).join('<key>'), String(text));
+const isPrice = (price) => price > 0.5 && price < 12;
 
-const query = new URLSearchParams([
-  ['api_key', key],
-  ['frequency', 'weekly'],
-  ['data[0]', 'value'],
-  ...Object.keys(FUELS).map((f) => ['facets[product][]', f]),
-  ...AREAS.map((a) => ['facets[duoarea][]', a]),
-  ['sort[0][column]', 'period'],
-  ['sort[0][direction]', 'desc'],
-  ['length', String((WEEKS + 2) * AREAS.length * 2)],
-]);
-
-// Read with curl, under curl's own name: on Dec 22, 2026 EIA's firewall refused Node and made-up
-// app names, and accepted curl. The address goes in on stdin, so the key is not in the command
-function read() {
-  const url = 'https://api.eia.gov/v2/petroleum/pri/gnd/data/?' + query;
+// curl under its own name: on Dec 22, 2026 EIA's firewall refused Node and made-up app names, and
+// accepted curl. The address goes in on stdin, so the key is not in the command
+function read(url, query) {
   const text = execFileSync('curl', ['--silent', '--show-error', '--max-time', '60', '--config', '-'], {
-    input: `url = "${url}"`,
+    input: `url = "${url}?${new URLSearchParams(query)}"`,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
-  if (!text.startsWith('{')) throw new Error('EIA answered: ' + text.split(key).join('<key>').slice(0, 300));
-  const data = JSON.parse(text).response?.data;
-  if (!data?.length) throw new Error('EIA sent no prices: ' + text.split(key).join('<key>').slice(0, 300));
-  return data;
+  if (!text.startsWith('{')) throw new Error('The answer was: ' + text.slice(0, 200));
+  return JSON.parse(text);
 }
 
-let rows;
-for (let attempt = 1; !rows; attempt++) {
-  try {
-    rows = read();
-  } catch (e) {
-    console.log('Try ' + attempt + ' failed. ' + String(e.message).split(key).join('<key>'));
-    if (attempt === 3) process.exit(1); // prices.json stays as it was
-    await new Promise((done) => setTimeout(done, 20000));
+async function tryThreeTimes(name, job) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      return job();
+    } catch (e) {
+      console.log(`${name}, try ${attempt} failed. ${hide(e.message)}`);
+      if (attempt < 3) await new Promise((done) => setTimeout(done, 20000));
+    }
   }
+  return null;
 }
 
-const weeks = [...new Set(rows.map((r) => r.period))].sort().reverse().slice(0, WEEKS);
-const areas = Object.fromEntries(AREAS.map((a) => [a, { regular: weeks.map(() => null), premium: weeks.map(() => null) }]));
-for (const { period, duoarea, product, value } of rows) {
-  const week = weeks.indexOf(period);
-  const price = Number(value);
-  if (week >= 0 && areas[duoarea] && FUELS[product] && price > 0.5 && price < 12) areas[duoarea][FUELS[product]][week] = price;
-}
-if (!/^\d{4}-\d\d-\d\d$/.test(weeks[0]) || !(areas.NUS.regular[0] > 0)) throw new Error('EIA sent no US price for the newest week.');
+const emptyAreas = (weeks) => Object.fromEntries(AREAS.map((a) => [a, { regular: weeks.map(() => null), premium: weeks.map(() => null) }]));
 
-const before = (() => { try { return readFileSync(FILE, 'utf8'); } catch { return ''; } })();
-const after = JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices', weeks, areas }) + '\n';
-if (before && JSON.parse(before).weeks[0] > weeks[0]) throw new Error('EIA sent older prices than the ones already here.');
-writeFileSync(FILE, after);
-console.log((after === before ? 'No change. ' : 'Updated. ') + 'Newest week: ' + weeks[0]);
+function fromEia() {
+  const rows = read('https://api.eia.gov/v2/petroleum/pri/gnd/data/', [
+    ['api_key', EIA_API_KEY],
+    ['frequency', 'weekly'],
+    ['data[0]', 'value'],
+    ...Object.keys(FUELS).map((f) => ['facets[product][]', f]),
+    ...AREAS.map((a) => ['facets[duoarea][]', a]),
+    ['sort[0][column]', 'period'],
+    ['sort[0][direction]', 'desc'],
+    ['length', String((WEEKS + 2) * AREAS.length * 2)],
+  ]).response?.data;
+  if (!rows?.length) throw new Error('No prices came back.');
+  const weeks = [...new Set(rows.map((r) => r.period))].sort().reverse().slice(0, WEEKS);
+  const areas = emptyAreas(weeks);
+  for (const { period, duoarea, product, value } of rows) {
+    const week = weeks.indexOf(period);
+    if (week >= 0 && areas[duoarea] && FUELS[product] && isPrice(Number(value))) areas[duoarea][FUELS[product]][week] = Number(value);
+  }
+  return { via: 'EIA', weeks, areas };
+}
+
+// Adds the newest weeks for the regions. Cities and states keep the weeks they already have
+function fromFred(before) {
+  const found = [];
+  for (const [area, code] of Object.entries(FRED)) {
+    for (const [fuel, name] of [['regular', 'GASREG'], ['premium', 'GASPRM']]) {
+      const { observations } = read('https://api.stlouisfed.org/fred/series/observations', [
+        ['series_id', name + code + 'W'],
+        ['api_key', FRED_API_KEY],
+        ['file_type', 'json'],
+        ['sort_order', 'desc'],
+        ['limit', String(WEEKS)],
+      ]);
+      if (!observations?.length) throw new Error('No prices came back for ' + name + code + 'W.');
+      for (const { date, value } of observations) if (isPrice(Number(value))) found.push({ area, fuel, week: date, price: Number(value) });
+    }
+  }
+  const weeks = [...new Set([...(before?.weeks || []), ...found.map((f) => f.week)])].sort().reverse().slice(0, WEEKS);
+  const areas = emptyAreas(weeks);
+  for (const area of AREAS) {
+    for (const fuel of ['regular', 'premium']) {
+      weeks.forEach((week, i) => { areas[area][fuel][i] = before?.areas[area]?.[fuel][before.weeks.indexOf(week)] ?? null; });
+    }
+  }
+  for (const { area, fuel, week, price } of found) if (weeks.includes(week)) areas[area][fuel][weeks.indexOf(week)] = price;
+  return { via: 'FRED', weeks, areas };
+}
+
+const old = (() => { try { return readFileSync(FILE, 'utf8'); } catch { return ''; } })();
+const before = old ? JSON.parse(old) : null;
+
+let result = null;
+if (EIA_API_KEY) result = await tryThreeTimes('EIA', fromEia);
+else console.log('EIA skipped: there is no EIA_API_KEY secret.');
+if (!result && FRED_API_KEY) result = await tryThreeTimes('FRED', () => fromFred(before));
+else if (!result) console.log('FRED skipped: there is no FRED_API_KEY secret.');
+
+const problem =
+  !result ? 'No source answered.'
+  : !(result.areas.NUS.regular[0] > 0) ? 'There is no US price for the newest week.'
+  : before && before.weeks[0] > result.weeks[0] ? 'These prices are older than the ones already here.'
+  : null;
+if (problem) {
+  console.log(problem + ' prices.json was not changed.');
+  process.exit(1);
+}
+if (result.via === 'FRED' && before?.weeks[0] === result.weeks[0]) {
+  console.log('FRED has nothing newer. prices.json was not changed.');
+  process.exit(0);
+}
+writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices', ...result }) + '\n');
+console.log('Prices from ' + result.via + '. Newest week: ' + result.weeks[0]);
