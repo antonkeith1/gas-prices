@@ -1,5 +1,6 @@
 // Copies EIA's weekly average gas prices into prices.json, for the Gas Fund app to read.
 // The EIA key comes from the repository secret EIA_API_KEY and is never written anywhere.
+import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const FILE = 'prices.json';
@@ -25,22 +26,27 @@ const query = new URLSearchParams([
   ['length', String((WEEKS + 2) * AREAS.length * 2)],
 ]);
 
-async function read() {
-  const res = await fetch('https://api.eia.gov/v2/petroleum/pri/gnd/data/?' + query, {
-    headers: { Accept: 'application/json', 'User-Agent': 'GasPriceApp/1.0' },
-    signal: AbortSignal.timeout(60000),
+// Read with curl, under curl's own name: on Dec 22, 2026 EIA's firewall refused Node and made-up
+// app names, and accepted curl. The address goes in on stdin, so the key is not in the command
+function read() {
+  const url = 'https://api.eia.gov/v2/petroleum/pri/gnd/data/?' + query;
+  const text = execFileSync('curl', ['--silent', '--show-error', '--max-time', '60', '--config', '-'], {
+    input: `url = "${url}"`,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
   });
-  const text = await res.text();
-  if (!res.ok) throw new Error('EIA answered ' + res.status + ': ' + text.split(key).join('<key>').slice(0, 300));
-  return JSON.parse(text).response.data;
+  if (!text.startsWith('{')) throw new Error('EIA answered: ' + text.split(key).join('<key>').slice(0, 300));
+  const data = JSON.parse(text).response?.data;
+  if (!data?.length) throw new Error('EIA sent no prices: ' + text.split(key).join('<key>').slice(0, 300));
+  return data;
 }
 
 let rows;
 for (let attempt = 1; !rows; attempt++) {
   try {
-    rows = await read();
+    rows = read();
   } catch (e) {
-    console.log('Try ' + attempt + ' failed. ' + e.message);
+    console.log('Try ' + attempt + ' failed. ' + String(e.message).split(key).join('<key>'));
     if (attempt === 3) process.exit(1); // prices.json stays as it was
     await new Promise((done) => setTimeout(done, 20000));
   }
