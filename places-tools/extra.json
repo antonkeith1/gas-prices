@@ -143,6 +143,37 @@
   },
   {
    "name": "^chitagua"
+  },
+  {
+   "name": "^zolo",
+   "at": "2525"
+  },
+  {
+   "name": "^centro mexican",
+   "at": "950"
+  },
+  {
+   "name": "^just be$",
+   "at": "2500"
+  },
+  {
+   "name": "^avant garden",
+   "at": "1002"
+  },
+  {
+   "name": "station 3$",
+   "at": "1585"
+  },
+  {
+   "name": "^barnesly",
+   "at": "2535"
+  },
+  {
+   "name": "^quiero arepas",
+   "at": "1401"
+  },
+  {
+   "name": "^smile ?direct"
   }
  ],
  "add": [
@@ -171,6 +202,54 @@
    "lat": 40.0178,
    "lon": -105.2797,
    "kind": "neighborhood"
+  },
+  {
+   "name": "Summit Tacos",
+   "lat": 40.00826,
+   "lon": -105.27658,
+   "kind": "mexican_restaurant",
+   "num": "1149",
+   "street": "13th Street"
+  },
+  {
+   "name": "Rakkan Ramen",
+   "lat": 40.01656,
+   "lon": -105.2578,
+   "kind": "ramen_restaurant",
+   "num": "1650",
+   "street": "28th Street"
+  },
+  {
+   "name": "Costa Brisa",
+   "lat": 40.01865,
+   "lon": -105.27717,
+   "kind": "mexican_restaurant",
+   "num": "1401",
+   "street": "Pearl Street"
+  },
+  {
+   "name": "Altura",
+   "lat": 40.01716,
+   "lon": -105.28253,
+   "kind": "restaurant",
+   "num": "950",
+   "street": "Pearl Street"
+  },
+  {
+   "name": "East Age Well Center",
+   "lat": 39.99216,
+   "lon": -105.21996,
+   "kind": "community_center",
+   "num": "5660",
+   "street": "Sioux Drive"
+  },
+  {
+   "name": "Boulder Fire Station 8",
+   "lat": 40.07037,
+   "lon": -105.2151,
+   "kind": "fire_station",
+   "num": "6055",
+   "street": "Reservoir Road"
   }
  ],
  "nicknames": [
@@ -659,6 +738,39 @@
     "Trader Jose"
    ],
    "anywhere": 1
+  },
+  {
+   "name": "^boulder municipal building",
+   "also": [
+    "Penfield Tate II Municipal Building",
+    "City Hall"
+   ]
+  },
+  {
+   "name": "^boulder bandshell",
+   "also": [
+    "Glen Huntington Band Shell"
+   ]
+  },
+  {
+   "name": "^fredrick law olmsted",
+   "also": [
+    "Frederick Law Olmsted, Jr. Park"
+   ]
+  },
+  {
+   "name": "^boulder museum of contemporary",
+   "also": [
+    "BMoCA"
+   ]
+  },
+  {
+   "name": "^celestial seasonings",
+   "also": [
+    "Sleepytime Tea Factory",
+    "Tea Factory",
+    "Celestial Tea"
+   ]
   }
  ],
  "only": [

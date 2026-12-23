@@ -20,7 +20,11 @@ node score.mjs "<App files>/place-search.js" ../places       # the test searches
 - `extra.json`: corrections written by hand for Boulder. `drop` is wrong or closed places, `nicknames` is what people
   call a place, `areas` is parts of town. Entries marked `anywhere` are used in every square.
 - `queries.txt`: test searches used while tuning. `queries-fresh.txt` was written afterwards.
-- Another state: change the box in `fetch.py` and `STATE` in `build_places.py`. `index.json` has to list all states' squares.
+- `queries-outside.txt`: sloppy searches for real Boulder places taken from city, federal and business lists, not from this data.
+- `schools-get.py` and `schools-check.mjs`: compare any area with the federal school locations (NCES), a source this data doesn't use.
+  `PLACE_SEARCH=<place-search.js> node schools-check.mjs <lists> <schools file> <lat> <lon> <squares>`
+- Another state: change the box in `fetch.py`, then `PLACES_STATE=Washington,WA python3 build_places.py ...`. `index.json` has to
+  list all states' squares. Tried on 12 random towns in 11 states on Dec 23, 2026; only Colorado is published here.
 
 ## Sources and license
 

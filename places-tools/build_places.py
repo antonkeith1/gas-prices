@@ -1,24 +1,27 @@
 # Makes the app's place lists from Overture Maps files: one small file for every 0.1 degree square. See README.md
 # python3 build_places.py <overture files> extra.json <output folder> [south,north,west,east to build only those squares]
-import json, re, sys, collections, math, unicodedata, os, hashlib
+import html, json, re, sys, collections, math, unicodedata, os, hashlib
 from multiprocessing import Pool
 import pandas as pd
 from shapely import wkb
 DATA, EXTRA, OUT = sys.argv[1:4]
 EXTRA_LIST = json.load(open(EXTRA))
 ONLY = [float(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 else None
-STATE = 'Colorado'
+STATE, CODE = os.environ.get('PLACES_STATE', 'Colorado,CO').split(',')
 VERSION = '2026-12-16'
 MOST = 14000  # places in one square. Past that the least useful are left out
 KINDS_OF_FILE = ['land_use', 'infrastructure', 'water', 'land', 'building', 'division']
 square = lambda lat, lon: (math.floor(round(lat * 10, 6)), math.floor(round(lon * 10, 6)))
-def meters(a, b): return math.hypot((a[0]-b[0])*111195, (a[1]-b[1])*85200)
+def meters(a, b): return math.hypot((a[0]-b[0])*111195, (a[1]-b[1])*111195*math.cos(math.radians(a[0])))
 
-SHORT = dict(street='st', road='rd', avenue='ave', drive='dr', boulevard='blvd', court='ct', circle='cir', lane='ln', place='pl', parkway='pkwy', highway='hwy', trail='trl', terrace='ter', square='sq', south='s', north='n', east='e', west='w', saint='st', mount='mt', centre='center')
+SHORT = dict(street='st', road='rd', avenue='ave', drive='dr', boulevard='blvd', court='ct', circle='cir', lane='ln', place='pl', parkway='pkwy', highway='hwy', trail='trl', terrace='ter', square='sq', south='s', north='n', east='e', west='w', northeast='ne', northwest='nw', southeast='se', southwest='sw', saint='st', mount='mt', centre='center')
 def words(t):
     t = unicodedata.normalize('NFD', t.lower().replace('&', ' and '))
     t = re.sub(r"[\u0300-\u036f'’.]", '', t)
+    t = re.sub(r'\bfarm[ -]to[ -]market( road| rd)?\b', 'fm', t)
     return [SHORT.get(w, w) for w in re.split(r'[^a-z0-9]+', t) if w]
+COMPASS = {'n','s','e','w','ne','nw','se','sw'}
+LONG = dict(st='Street', rd='Road', ave='Avenue', av='Avenue', dr='Drive', blvd='Boulevard', ct='Court', cir='Circle', ln='Lane', pl='Place', pkwy='Parkway', hwy='Highway', ter='Terrace', sq='Square', trl='Trail', n='North', s='South', e='East', w='West', ne='Northeast', nw='Northwest', se='Southeast', sw='Southwest')
 TYPES = {'st','rd','ave','dr','blvd','ct','cir','ln','pl','pkwy','hwy','ter','sq','way'}
 
 def build(args):
@@ -58,7 +61,7 @@ def build(args):
             if t in by_words: return by_words[t]
         t = tuple(x for x in w if x not in TYPES)
         if t in by_words: return by_words[t]
-        return by_words.get(tuple(x for x in t if x not in 'nsew'))
+        return by_words.get(tuple(x for x in t if x not in COMPASS))
     corner = collections.defaultdict(set)
     for i, s in enumerate(streets):
         for _, pts in lines[s]:
@@ -87,13 +90,21 @@ def build(args):
         if n.isupper() and len(n) > 5: n = ' '.join(w if len(w) < 3 or re.search(r'\d', w) else w.capitalize() for w in n.split())
         return re.sub(r"(?<=\w)(?<!^)\b (Of|And|The|At|In|On|For)\b", lambda m: m.group(0).lower(), n)
     pl = load('place')
-    zip_ok = lambda a: bool(re.match(r'80\d{3}', a.get('postcode') or ''))
+    zip_ok = lambda a: bool(re.match(r'\d{5}', a.get('postcode') or '')) and (a.get('region') or CODE).split('-')[-1] == CODE
+    # A street the map drawing has under another name, or not at all, is listed the way the address says it
+    PLAIN = re.compile(r"[A-Za-z0-9 .'/-]*\b(st|street|ave?|avenue|rd|road|dr|drive|blvd|boulevard|ct|court|cir|circle|ln|lane|pl|place|pkwy|parkway|hwy|highway|way|ter|terrace|sq|square|loop|trl|trail|fm|business|route|us|cr|broadway|expressway|expy)\b[A-Za-z0-9 .]{0,12}", re.I)
+    def new_street(text, spot):
+        text = ' '.join(LONG.get(w.lower().strip('.'), w) if i or w.lower().strip('.') in COMPASS else w for i, w in enumerate(text.split())).strip(' .')
+        if not PLAIN.fullmatch(text) or len(text) > 40: return None
+        streets.append(text); street_at.append(spot); by_words.setdefault(tuple(words(text)), len(streets) - 1)
+        return len(streets) - 1
     drops = [(re.compile(d['name'], re.I), re.compile(d.get('at', ''), re.I)) for d in extra['drop']]
     count = collections.Counter()
     for g, n, ad, tx, conf, st, src, br in zip(pl.geometry, pl.names, pl.addresses, pl.taxonomy, pl.confidence, pl.operating_status, pl.sources, pl.brand):
         q = wkb.loads(g); lat, lon = q.y, q.x
         if not inside(lat, lon): continue
-        name = tidy(n['primary']); a = ad[0] if ad is not None and len(ad) else {}
+        name = tidy(html.unescape(n['primary'])); a = ad[0] if ad is not None and len(ad) else {}
+        if a.get('locality'): name = re.sub(r'\s*[|•–-]\s*' + re.escape(a['locality']) + r'(,? (' + STATE + '|' + CODE + r'))?$', '', name, flags=re.I) or name  # "Berliner Pub - Renton"
         # "Starbucks Coffee Company" is listed as Starbucks, so all of a chain's locations sort as one
         chain = ((br or {}).get('names') or {}).get('primary') if br is not None else None
         if chain and words(name)[:len(words(chain))] == words(chain) and re.fullmatch(r"\W*((coffee|company|co|store|restaurants?|grocery|supermarket|mexican grill|market|gas station|convenience|#?\d+|boulder|-|,|\|)\W*)*", name[len(chain):], re.I): name = chain
@@ -103,12 +114,15 @@ def build(args):
         outdoor = bool(OUTDOOR.search(kind))
         if st == 'permanently_closed': count['closed'] += 1; continue
         if conf < (.5 if not outdoor else .6): count['doubtful'] += 1; continue
-        if JUNK.search(name) or len(name) < 2 or kind in ('atms',): count['junk'] += 1; continue
+        if JUNK.search(name) or not re.search('[A-Za-z0-9]', unicodedata.normalize('NFD', name)) or len(name) < 2 or kind in ('atms',): count['junk'] += 1; continue
         if any(a_.search(name) and b_.search(free) for a_, b_ in drops): count['listed as wrong'] += 1; continue
         m = re.match(r'\s*(\d+[A-Za-z]?)\b[\s-]+(.*)', free)
         num, street = '', None
         if m:
-            street = street_of(re.split(r',|\b(?:ste|suite|unit|apt|bldg|building|fl|floor|rm)\b\.?|#', m[2], flags=re.I)[0])
+            road = re.split(r',|\b(?:ste|suite|unit|apt|bldg|building|fl|floor|rm)\b\.?|#', m[2], flags=re.I)[0]
+            road = re.sub(r'^[A-DF-MO-RT-VX-Z]\.? (?=\w)', '', road)  # "637 B S Broadway": the letter is a door
+            street = street_of(road)
+            if street is None and conf >= .75: street = new_street(road, (round(lat, 5), round(lon, 5)))
             if street is not None: num = m[1].upper()
         if not num and not outdoor and top not in ('education','cultural_and_historic','geographic_entities','sports_and_recreation','arts_and_entertainment') and kind != 'shopping_mall': count['no address'] += 1; continue
         if city and not outdoor and city.title() in CITY and meters(CITY[city.title()], (lat, lon)) > 25000: count['other city'] += 1; continue
@@ -161,7 +175,7 @@ def build(args):
         if inside(x['lat'], x['lon']): add(x['name'], x['lat'], x['lon'], x['kind'], num=x.get('num', ''), street=street_of(x['street']) if x.get('street') else None, src='c', conf=2)
 
     # ---------- fold repeats ----------
-    FILL = {'the','of','and','at','in','boulder','co','colorado','company','store','market','restaurant','branch','location'}
+    FILL = {'the','of','and','at','in',*(['boulder'] if home else []),CODE.lower(),*STATE.lower().split(),'company','store','market','restaurant','branch','location'}
     core = lambda n: [w for w in words(n) if w not in FILL] or words(n)
     cells = collections.defaultdict(list)
     rows.sort(key=lambda r: (r['src'] != 'c', not r['sure'], r['src'] != 'p' or not r['num'], len(r['name']) > 45, -r['conf'], len(r['name'])))
