@@ -15,6 +15,7 @@ python3 fetch.py                                             # about 1 minute
 python3 build_places.py co extra.json ../places              # about 2 minutes
 node bundle.mjs ../places "<App files>/areas"                # the Boulder squares that come with the app
 node score.mjs "<App files>/place-search.js" ../places       # the test searches
+node order-check.mjs "<App files>/place-search.js" ../places  # every list must be closest to furthest
 ```
 
 - `extra.json`: corrections written by hand for Boulder. `drop` is wrong or closed places, `nicknames` is what people
