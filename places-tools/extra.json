@@ -1,0 +1,916 @@
+{
+ "drop": [
+  {
+   "name": "^arby",
+   "at": "2420 Baseline"
+  },
+  {
+   "name": "cici.?s",
+   "at": "4800"
+  },
+  {
+   "name": "the egg & i",
+   "at": "2574"
+  },
+  {
+   "name": "^burbank middle"
+  },
+  {
+   "name": "^vic.?s at table"
+  },
+  {
+   "name": "lucky.?s market",
+   "at": "695 S"
+  },
+  {
+   "name": "^tuesday morning",
+   "anywhere": 1
+  },
+  {
+   "name": "^whole foods",
+   "at": "2584 Baseline"
+  },
+  {
+   "name": "^erhard",
+   "at": "4800"
+  },
+  {
+   "name": "^mickey c",
+   "at": "637"
+  },
+  {
+   "name": "^dollar tree",
+   "at": "695 S"
+  },
+  {
+   "name": "^papa murphy",
+   "at": "4800"
+  },
+  {
+   "name": "^boulder public library$",
+   "at": "(1360 Gillaspie|4760 Table)"
+  },
+  {
+   "name": "^boulder scenic spot$"
+  },
+  {
+   "name": "^brainerd lake"
+  },
+  {
+   "name": "^lost creek wilderness"
+  },
+  {
+   "name": "^boulder 751$"
+  },
+  {
+   "name": "^boulder table mesa, co$"
+  },
+  {
+   "name": "^mount falcon"
+  },
+  {
+   "name": "^warriors on cataract"
+  },
+  {
+   "name": "^denver city and county"
+  },
+  {
+   "name": "^flat iron mountain"
+  },
+  {
+   "name": "^south boulder, boulder$"
+  },
+  {
+   "name": "^broomfield scenic"
+  },
+  {
+   "name": "^south boulder basemar$"
+  },
+  {
+   "name": "^BLM - "
+  },
+  {
+   "name": "^roosevelt national forest$"
+  },
+  {
+   "name": "^boulder reservoir$",
+   "at": "66 S|Baseline"
+  },
+  {
+   "name": "^flagstaff mountain$",
+   "at": "Cherryvale"
+  },
+  {
+   "name": "^home sweet home"
+  },
+  {
+   "name": "^chautauqua national park"
+  },
+  {
+   "name": "^flat irons 1 and 2"
+  },
+  {
+   "name": "^chata?u?taqua? ?(trail|park), boulder"
+  },
+  {
+   "name": "^chautaqua park"
+  },
+  {
+   "name": "^29th street mall$",
+   "at": "1600 28th"
+  },
+  {
+   "name": "haunted house"
+  },
+  {
+   "name": "hso$"
+  },
+  {
+   "name": "^ch(?!autauqua)\\w*qua\\b"
+  },
+  {
+   "name": "^c\\.? ?u\\.?$|^c u boulder campus"
+  },
+  {
+   "name": "libraries-norlin",
+   "at": "Manhattan"
+  },
+  {
+   "name": "^pearl st boulder$"
+  },
+  {
+   "name": "^west end of pearl"
+  },
+  {
+   "name": "^chitagua"
+  },
+  {
+   "name": "^zolo",
+   "at": "2525"
+  },
+  {
+   "name": "^centro mexican",
+   "at": "950"
+  },
+  {
+   "name": "^just be$",
+   "at": "2500"
+  },
+  {
+   "name": "^avant garden",
+   "at": "1002"
+  },
+  {
+   "name": "station 3$",
+   "at": "1585"
+  },
+  {
+   "name": "^barnesly",
+   "at": "2535"
+  },
+  {
+   "name": "^quiero arepas",
+   "at": "1401"
+  },
+  {
+   "name": "^smile ?direct"
+  }
+ ],
+ "add": [
+  {
+   "name": "The Hill",
+   "lat": 40.0075,
+   "lon": -105.2766,
+   "kind": "neighborhood"
+  },
+  {
+   "name": "Table Mesa Shopping Center",
+   "lat": 39.9848,
+   "lon": -105.2497,
+   "kind": "shopping_mall",
+   "num": "695",
+   "street": "South Broadway"
+  },
+  {
+   "name": "South Boulder",
+   "lat": 39.9845,
+   "lon": -105.249,
+   "kind": "neighborhood"
+  },
+  {
+   "name": "Downtown Boulder",
+   "lat": 40.0178,
+   "lon": -105.2797,
+   "kind": "neighborhood"
+  },
+  {
+   "name": "Summit Tacos",
+   "lat": 40.00826,
+   "lon": -105.27658,
+   "kind": "mexican_restaurant",
+   "num": "1149",
+   "street": "13th Street"
+  },
+  {
+   "name": "Rakkan Ramen",
+   "lat": 40.01656,
+   "lon": -105.2578,
+   "kind": "ramen_restaurant",
+   "num": "1650",
+   "street": "28th Street"
+  },
+  {
+   "name": "Costa Brisa",
+   "lat": 40.01865,
+   "lon": -105.27717,
+   "kind": "mexican_restaurant",
+   "num": "1401",
+   "street": "Pearl Street"
+  },
+  {
+   "name": "Altura",
+   "lat": 40.01716,
+   "lon": -105.28253,
+   "kind": "restaurant",
+   "num": "950",
+   "street": "Pearl Street"
+  },
+  {
+   "name": "East Age Well Center",
+   "lat": 39.99216,
+   "lon": -105.21996,
+   "kind": "community_center",
+   "num": "5660",
+   "street": "Sioux Drive"
+  },
+  {
+   "name": "Boulder Fire Station 8",
+   "lat": 40.07037,
+   "lon": -105.2151,
+   "kind": "fire_station",
+   "num": "6055",
+   "street": "Reservoir Road"
+  }
+ ],
+ "nicknames": [
+  {
+   "name": "^south boulder recreation center",
+   "also": [
+    "South Boulder Rec Center",
+    "SBRC",
+    "Boulder Rec Center South"
+   ]
+  },
+  {
+   "name": "^north boulder recreation center",
+   "also": [
+    "NBRC",
+    "NoBo Rec"
+   ]
+  },
+  {
+   "name": "^east boulder community center",
+   "also": [
+    "East Boulder Recreation Center",
+    "EBCC"
+   ]
+  },
+  {
+   "name": "^fairview high school$",
+   "also": [
+    "FHS",
+    "Fairview Knights"
+   ]
+  },
+  {
+   "name": "^boulder high school$",
+   "also": [
+    "BHS",
+    "Boulder High Panthers"
+   ]
+  },
+  {
+   "name": "^southern hills middle school",
+   "also": [
+    "SHMS"
+   ]
+  },
+  {
+   "name": "^(nsf ncar mesa laboratory|national center for atmospheric research mesa)",
+   "also": [
+    "NCAR",
+    "National Center for Atmospheric Research",
+    "NCAR Mesa Lab"
+   ]
+  },
+  {
+   "name": "^ncar trail head",
+   "also": [
+    "NCAR Trailhead",
+    "NCAR Trail"
+   ]
+  },
+  {
+   "name": "national institute of standards",
+   "also": [
+    "NIST",
+    "National Institute of Standards and Technology",
+    "Department of Commerce Labs"
+   ]
+  },
+  {
+   "name": "david skaggs",
+   "also": [
+    "NOAA",
+    "National Oceanic and Atmospheric Administration"
+   ]
+  },
+  {
+   "name": "^meadows on the parkway",
+   "also": [
+    "The Meadows",
+    "Meadows Shopping Center",
+    "Meadows Mall"
+   ]
+  },
+  {
+   "name": "^base-?mar",
+   "also": [
+    "Basemar",
+    "Base Mar",
+    "Basemar Center",
+    "Basemar Shopping Center"
+   ]
+  },
+  {
+   "name": "^table mesa shopping center",
+   "also": [
+    "Table Mesa Center",
+    "Table Mesa Mall"
+   ]
+  },
+  {
+   "name": "^table mesa park-n-ride",
+   "also": [
+    "Table Mesa Park and Ride",
+    "Table Mesa RTD",
+    "Table Mesa Station",
+    "PnR"
+   ]
+  },
+  {
+   "name": "george f\\. reynolds",
+   "also": [
+    "South Boulder Library",
+    "Table Mesa Library",
+    "Reynolds Library",
+    "Boulder Public Library Reynolds Branch"
+   ]
+  },
+  {
+   "name": "library - meadows",
+   "also": [
+    "Meadows Library"
+   ]
+  },
+  {
+   "name": "^harlow platts community park",
+   "also": [
+    "Viele Lake Park"
+   ]
+  },
+  {
+   "name": "^viele lake$",
+   "also": [
+    "Harlow Platts Lake",
+    "Vealy Lake"
+   ]
+  },
+  {
+   "name": "^chautauqua park",
+   "also": [
+    "Chautauqua",
+    "Colorado Chautauqua"
+   ]
+  },
+  {
+   "name": "^flatirons$|^the flatirons$",
+   "also": [
+    "Flat Irons"
+   ]
+  },
+  {
+   "name": "^(1st|first) flatiron$",
+   "also": [
+    "1st Flatiron"
+   ]
+  },
+  {
+   "name": "^(2nd|second) flatiron$",
+   "also": [
+    "2nd Flatiron"
+   ]
+  },
+  {
+   "name": "^(3rd|third) flatiron$",
+   "also": [
+    "3rd Flatiron"
+   ]
+  },
+  {
+   "name": "^eldorado canyon state park$",
+   "also": [
+    "Eldo",
+    "Eldo Canyon",
+    "El Dorado Canyon"
+   ],
+   "kind_is": "state_park"
+  },
+  {
+   "name": "^south mesa$|south mesa trailhead",
+   "also": [
+    "South Mesa Trailhead"
+   ]
+  },
+  {
+   "name": "^(rodeway inn & suites boulder broker)",
+   "also": [
+    "Broker Inn",
+    "Boulder Broker Inn"
+   ]
+  },
+  {
+   "name": "^chuck & don",
+   "also": [
+    "Chuck and Dons"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^genesis boulder|^colorado athletic club flatirons",
+   "also": [
+    "Flatirons Athletic Club",
+    "FAC",
+    "Flatiron Athletic Club"
+   ]
+  },
+  {
+   "name": "^kaiser permanente baseline",
+   "also": [
+    "Kaiser",
+    "Kaiser Baseline"
+   ]
+  },
+  {
+   "name": "^abo.?s pizza",
+   "also": [
+    "Abos"
+   ]
+  },
+  {
+   "name": "^southern sun",
+   "also": [
+    "Southern Sun Brewery",
+    "The Sun"
+   ]
+  },
+  {
+   "name": "^illegal pete",
+   "also": [
+    "Illegal Petes"
+   ]
+  },
+  {
+   "name": "^neptune mountaineering",
+   "also": [
+    "Neptunes"
+   ]
+  },
+  {
+   "name": "^dark horse",
+   "also": [
+    "The Horse",
+    "Dark Horse Bar"
+   ]
+  },
+  {
+   "name": "^king soopers",
+   "also": [
+    "Kings",
+    "Kroger",
+    "KS"
+   ]
+  },
+  {
+   "name": "^mcdonald.?s",
+   "also": [
+    "Mickey D's",
+    "McDs"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^starbucks",
+   "also": [
+    "Sbux"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^dairy queen",
+   "also": [
+    "DQ"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^7-?eleven",
+   "also": [
+    "711",
+    "Seven Eleven"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^trader joe",
+   "also": [
+    "TJs"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^o.?reilly auto",
+   "also": [
+    "Oreillys"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^nest on osage|^frasier",
+   "also": [
+    "Frazier Meadows"
+   ],
+   "kind": "apart|resid|retire"
+  },
+  {
+   "name": "^cu: williams village|^williams village( north hall)?$|williams village\\)$",
+   "also": [
+    "Will Vill",
+    "Willvill",
+    "CU Williams Village"
+   ]
+  },
+  {
+   "name": "^williams village center dining|^village center dining",
+   "also": [
+    "Will Vill Dining Hall"
+   ]
+  },
+  {
+   "name": "^bear creek apartments",
+   "also": [
+    "Bear Creek CU"
+   ]
+  },
+  {
+   "name": "^university of colorado( at)? boulder$",
+   "also": [
+    "CU",
+    "CU Boulder",
+    "University of Colorado",
+    "CU Main Campus"
+   ],
+   "kind": "univ|school|college",
+   "one": true
+  },
+  {
+   "name": "south campus\\)$",
+   "also": [
+    "CU South",
+    "CU Boulder South"
+   ]
+  },
+  {
+   "name": "^university memorial center",
+   "also": [
+    "UMC"
+   ]
+  },
+  {
+   "name": "^norlin library",
+   "also": [
+    "Norlin Library",
+    "CU Library"
+   ]
+  },
+  {
+   "name": "^folsom field$",
+   "also": [
+    "CU Stadium",
+    "CU Football Stadium",
+    "Buffs Stadium"
+   ]
+  },
+  {
+   "name": "^(cu events center|coors event)",
+   "also": [
+    "Coors Events Center",
+    "CU Basketball Arena"
+   ]
+  },
+  {
+   "name": "^(student recreation center|cu( boulder)? (student )?rec)",
+   "also": [
+    "CU Rec",
+    "CU Rec Center"
+   ]
+  },
+  {
+   "name": "^center for community",
+   "also": [
+    "C4C"
+   ]
+  },
+  {
+   "name": "sustainability, energy",
+   "also": [
+    "SEEC"
+   ]
+  },
+  {
+   "name": "^twenty ninth street|^29th street mall",
+   "also": [
+    "29th Street Mall",
+    "29th Street"
+   ]
+  },
+  {
+   "name": "^pearl street mall$",
+   "also": [
+    "Pearl St"
+   ]
+  },
+  {
+   "name": "^(boulder community health|foothills hospital|foothills medical)",
+   "also": [
+    "BCH",
+    "Boulder Community Hospital",
+    "Foothills Hospital"
+   ],
+   "kind": "hosp",
+   "num": "4715"
+  },
+  {
+   "name": "dushanbe",
+   "also": [
+    "Tea House",
+    "Boulder Tea House"
+   ]
+  },
+  {
+   "name": "^boulder reservoir",
+   "also": [
+    "The Rez",
+    "Boulder Rez"
+   ]
+  },
+  {
+   "name": "^flatirons golf",
+   "also": [
+    "Flatirons Golf Course"
+   ]
+  },
+  {
+   "name": "^valmont bike park",
+   "also": [
+    "Valmont Bike"
+   ]
+  },
+  {
+   "name": "^whole foods",
+   "also": [
+    "Wholefoods"
+   ]
+  },
+  {
+   "name": "^wonderland lake$",
+   "also": [
+    "Wonderland"
+   ]
+  },
+  {
+   "name": "^the hill$",
+   "also": [
+    "University Hill"
+   ]
+  },
+  {
+   "name": "^south boulder$",
+   "also": [
+    "SoBo"
+   ]
+  },
+  {
+   "name": "^king soopers$",
+   "also": [
+    "Kings"
+   ],
+   "kind_is": "grocery_store",
+   "anywhere": 1
+  },
+  {
+   "name": "^mcdonald.?s$",
+   "also": [
+    "Macdonalds"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^whole foods market$",
+   "also": [
+    "Hole Foods"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^trader joe",
+   "also": [
+    "Trader Jose"
+   ],
+   "anywhere": 1
+  },
+  {
+   "name": "^boulder municipal building",
+   "also": [
+    "Penfield Tate II Municipal Building",
+    "City Hall"
+   ]
+  },
+  {
+   "name": "^boulder bandshell",
+   "also": [
+    "Glen Huntington Band Shell"
+   ]
+  },
+  {
+   "name": "^fredrick law olmsted",
+   "also": [
+    "Frederick Law Olmsted, Jr. Park"
+   ]
+  },
+  {
+   "name": "^boulder museum of contemporary",
+   "also": [
+    "BMoCA"
+   ]
+  },
+  {
+   "name": "^celestial seasonings",
+   "also": [
+    "Sleepytime Tea Factory",
+    "Tea Factory",
+    "Celestial Tea"
+   ]
+  }
+ ],
+ "only": [
+  {
+   "name": "^eldorado canyon state park$",
+   "lat": 39.93,
+   "lon": -105.288,
+   "within": 2200
+  },
+  {
+   "name": "^pearl street mall$",
+   "lat": 40.0179,
+   "lon": -105.28,
+   "within": 700
+  },
+  {
+   "name": "^(royal arch|chautauqua trail)",
+   "lat": 39.99,
+   "lon": -105.285,
+   "within": 3500
+  },
+  {
+   "name": "^boulder reservoir$",
+   "lat": 40.078,
+   "lon": -105.225,
+   "within": 3000
+  }
+ ],
+ "areas": [
+  [
+   "South Boulder SoBo",
+   39.94,
+   40.0005,
+   -105.31,
+   -105.205
+  ],
+  [
+   "North Boulder NoBo",
+   40.036,
+   40.08,
+   -105.31,
+   -105.255
+  ],
+  [
+   "Gunbarrel",
+   40.05,
+   40.095,
+   -105.235,
+   -105.16
+  ],
+  [
+   "Downtown Boulder",
+   40.0135,
+   40.0215,
+   -105.288,
+   -105.27
+  ],
+  [
+   "The Hill University Hill",
+   40.003,
+   40.0115,
+   -105.287,
+   -105.2735
+  ],
+  [
+   "Table Mesa",
+   39.973,
+   39.9905,
+   -105.285,
+   -105.235
+  ],
+  [
+   "Table Mesa Shopping Center",
+   39.9828,
+   39.9862,
+   -105.2525,
+   -105.2478
+  ],
+  [
+   "Martin Acres",
+   39.985,
+   39.999,
+   -105.262,
+   -105.243
+  ],
+  [
+   "Basemar Shopping Center",
+   39.9975,
+   40.0003,
+   -105.2645,
+   -105.2595
+  ],
+  [
+   "Meadows on the Parkway Shopping Center",
+   39.996,
+   39.9998,
+   -105.2375,
+   -105.2325
+  ],
+  [
+   "Williams Village Will Vill",
+   39.996,
+   40.0,
+   -105.256,
+   -105.248
+  ],
+  [
+   "Twenty Ninth Street 29th St Mall",
+   40.0145,
+   40.0205,
+   -105.2595,
+   -105.2545
+  ],
+  [
+   "Pearl Street Mall",
+   40.0165,
+   40.0195,
+   -105.2825,
+   -105.2745
+  ],
+  [
+   "Boulder Junction",
+   40.0205,
+   40.028,
+   -105.254,
+   -105.245
+  ],
+  [
+   "CU Campus",
+   40.0005,
+   40.0125,
+   -105.275,
+   -105.258
+  ],
+  [
+   "Keewaydin",
+   39.985,
+   39.9998,
+   -105.2335,
+   -105.222
+  ]
+ ]
+}
