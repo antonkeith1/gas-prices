@@ -16,10 +16,11 @@ python3 fetch.py                                                  # raw/ from Ov
 g++ -O3 -std=c++17 osm-pick.cpp -o pick -lz -lbz2 -lexpat -lpthread
 python3 osm-feed.py | ./pick coords.bin > addresses.tsv           # US addresses out of the OpenStreetMap world file, about 20 minutes
 python3 osm-split.py                                              # puts them in raw/
+python3 boulder-county.py raw                                     # Boulder County's own addresses
 python3 build_places.py raw extra.json squares                    # goes on where it was if it is stopped
-python3 pack.py squares online 2026-12-16                         # the files that go online
+python3 pack.py squares online 2026-12-24                         # the files that go online
 node bundle.mjs squares online "<App files>/src/place-lists"      # Boulder and the index, which come with the app
-node pack-parts.mjs online parts 2026-12-16                       # to move them to the computer that puts them online
+node pack-parts.mjs online parts 2026-12-24                       # to move them to the computer that puts them online
 ```
 
 `Put place lists online.bat` (with `unpack.js`, `wrangler.toml` and the `parts` folder beside it) puts them online.
@@ -47,7 +48,7 @@ Overture Maps Foundation, release 2026-12-16:
 - Street addresses: the National Address Database of the US Department of Transportation (public domain), and address lists of
   counties and cities in California and Florida (public records), San Francisco and Lackawanna County, PA (PDDL-1.0), and Fresno
   County, CA and New Orleans (CC0-1.0). These are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened
-  and regrouped: Hillsborough County, FL; Manatee County, FL; Ada County, ID; DeKalb County, GA; Clarke County, GA; Waupaca County, WI.
+  and regrouped: Boulder County, CO (from the county itself, December 2026); Hillsborough County, FL; Manatee County, FL; Ada County, ID; DeKalb County, GA; Clarke County, GA; Waupaca County, WI.
 - Address sources that Overture marks as proprietary are left out, such as the statewide lists of Colorado, Massachusetts,
   Minnesota and Oregon, New York City and Los Angeles County.
 
