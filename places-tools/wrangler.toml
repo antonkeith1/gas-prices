@@ -1,0 +1,7 @@
+# Settings for the place and address lists online. Only the lists are in it: no program, no keys, nothing about any person.
+name = "gas-fund-places"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./unpacked"

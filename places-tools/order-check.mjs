@@ -1,10 +1,11 @@
 // Whole-list order: every search must come back closest to furthest. node order-check.mjs "<App files>/place-search.js" [lists]
 import fs from 'node:fs';
-const code=process.argv[2],LISTS=process.argv[3]||'../places';fs.copyFileSync(code,'/tmp/po.mjs');const M=await import('/tmp/po.mjs?'+Date.now());
+import { searchWith } from './lists.mjs';
+const code=process.argv[2],LISTS=process.argv[3]||'../places';
 const near=['399_-1054','399_-1053','399_-1052','400_-1054','400_-1053','400_-1052'];const load=x=>JSON.parse(fs.readFileSync(LISTS+'/'+x+'.json'));
-const s=await M.makeSearch(near.map(load));const HOME={latitude:39.985,longitude:-105.25};
+const M=await searchWith(code,LISTS,near),s=M;const HOME={latitude:39.985,longitude:-105.25};
 const nm=x=>x.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'').replace(/^the/,'');
-const all=[];for(const f of fs.readdirSync(LISTS)){if(f==='index.json')continue;const[a,b]=f.replace('.json','').split('_').map(Number);if(a<395||a>406||b<-1054||b>-1046)continue;const l=load(f.replace('.json',''));for(const p of l.places)if(p[6]>=0)all.push({name:p[0],street:p[5]+' '+l.streets[p[6]][0],city:l.towns[p[7]][0],state:'Colorado',zip:l.towns[p[7]][1],spot:{latitude:a/10+p[1]/1e5,longitude:b/10+p[2]/1e5},near:near.includes(f.replace('.json','')),kind:l.kinds[p[3]]})}
+const all=[];for(const f of fs.readdirSync(LISTS)){if(!/^\d+_-\d+\.json$/.test(f))continue;const[a,b]=f.replace('.json','').split('_').map(Number);if(a<395||a>406||b<-1054||b>-1046)continue;const l=load(f.replace('.json',''));for(const p of l.places)if(p[6]>=0)all.push({name:p[0],street:p[5]+' '+l.streets[p[6]][0],city:l.towns[p[7]][0],state:'Colorado',zip:l.towns[p[7]][1],spot:{latitude:a/10+p[1]/1e5,longitude:b/10+p[2]/1e5},near:near.includes(f.replace('.json','')),kind:l.kinds[p[3]]})}
 const c=new Map();for(const p of all){const k=nm(p.name);if(!c.has(k))c.set(k,[]);c.get(k).push(p)}
 const chains=[...c.values()].filter(v=>v.length>=3&&v.some(p=>p.near)&&nm(v[0].name).length>3&&!/^(boulder|colorado|louisville|superior|lafayette)$/.test(nm(v[0].name)));
 const byStart=new Map();for(const p of all){const k=nm(p.name).slice(0,4);if(!byStart.has(k))byStart.set(k,[]);byStart.get(k).push(p)}
