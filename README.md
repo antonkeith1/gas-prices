@@ -7,9 +7,13 @@ scheduled job (Monday, Tuesday and Wednesday evenings).
 |---|---|---|---|
 | 1 | U.S. Energy Information Administration (EIA) | 10 cities, 9 states, all regions | `EIA_API_KEY` |
 | 2 | EIA prices via FRED, Federal Reserve Bank of St. Louis | 5 regions and the US | `FRED_API_KEY` |
+| Beside these | U.S. Bureau of Labor Statistics (BLS), monthly average prices | 14 more cities, under `metros` | none |
 
 The second source is used only when the first does not answer. If neither does, the file stays as
 it was and the run fails. To run the job by hand: Actions, Update gas prices, Run workflow.
 
 This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of
 St. Louis. EIA does not endorse it either.
+
+BLS.gov cannot vouch for the data or analyses derived from these data after the data have been
+retrieved from BLS.gov.
