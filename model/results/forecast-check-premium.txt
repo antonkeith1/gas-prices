@@ -1,0 +1,65 @@
+ahead                               1            2            4      
+period                         choose final choose final choose final
+model                                                                
+stays the same                    5.2   6.9    9.1  11.1   15.8  18.2
+same change again                 5.0   7.8    9.7  14.6   20.1  29.3
+half the change again             4.4   6.6    8.1  10.6   15.0  17.9
+average change of 4 weeks         5.0   7.3    9.4  12.5   18.8  22.8
+damped trend                      4.5   6.6    8.0  10.6   14.7  17.9
+4 week average                   10.2  11.9   13.5  15.4   19.3  21.4
+season, 5 years                   5.6   7.2    9.6  11.3   16.5  17.8
+last change, one share for all    4.4   6.6    7.9  10.6   14.6  18.2
+last change, share by place       4.3   6.4    7.7  10.3   14.3  17.9
+own 4 changes                     4.4   6.6    7.9  10.6   14.5  18.0
+own and US changes                4.2   6.2    7.6   9.9   14.1  17.2
+own, US, gap                      4.2   6.2    7.6   9.8   14.1  17.1
+own, US, gap, by place            4.1   6.0    7.5   9.7   14.0  16.9
+ridge, all                        4.2   6.2    7.4   9.7   13.4  16.3
+ridge, all, stocks                4.2   6.2    7.4   9.7   13.5  16.2
+elastic net                       4.2   6.1    7.4   9.7   13.4  16.2
+ahead                               1            2            4      
+period                         choose final choose final choose final
+model                                                                
+stays the same                    0.0   0.0    0.0   0.0    0.0   0.0
+same change again                 4.8 -13.3   -6.9 -31.7  -27.4 -60.8
+half the change again            15.8   5.1   10.7   5.1    5.0   2.0
+average change of 4 weeks         3.6  -5.2   -3.6 -12.4  -19.5 -24.8
+damped trend                     14.3   5.2   12.0   5.1    6.9   2.0
+4 week average                  -94.1 -71.1  -48.3 -38.3  -22.3 -17.1
+season, 5 years                  -5.9  -3.9   -5.9  -1.7   -4.9   2.1
+last change, one share for all   15.1   5.5   12.8   4.2    7.7   0.4
+last change, share by place      17.6   8.4   15.2   7.0    9.5   2.0
+own 4 changes                    15.6   5.5   13.5   5.1    8.1   1.3
+own and US changes               18.9  10.2   16.1  10.8   10.4   5.7
+own, US, gap                     18.9  10.8   16.2  11.4   10.5   6.3
+own, US, gap, by place           21.0  14.1   17.4  12.9   10.9   7.1
+ridge, all                       19.7  11.3   18.0  12.6   14.8  10.8
+ridge, all, stocks               19.7  11.3   18.0  12.7   14.6  11.4
+elastic net                      19.8  11.4   18.3  12.8   14.8  11.4
+
+premium, 1 ahead: final 6.9 -> 5.9 cents, 95% range of the gain [0.4 1.7], better at 27 of 29 places
+  gain by year {2016: 0.7, 2017: 0.1, 2018: 0.7, 2019: 0.8, 2020: 0.8, 2021: 0.7, 2022: 2.6, 2023: 0.9, 2024: 0.3, 2025: 0.3, 2026: 2.4}
+  worst places {'YDEN': -0.4, 'SCO': -0.0, 'R20': 0.2, 'YORD': 0.3}
+  says 3 cents or more: 39% of the time, right direction 77%
+  says 5 cents or more: 21% of the time, right direction 82%
+  says 10 cents or more: 5% of the time, right direction 92%
+  90% range, choose: holds 84.6% of the time, half width 7 cents
+  90% range, final: holds 86.8% of the time, half width 11 cents
+
+premium, 2 ahead: final 11.1 -> 9.7 cents, 95% range of the gain [0.3 2.7], better at 28 of 29 places
+  gain by year {2016: 1.3, 2017: -0.5, 2018: 1.2, 2019: 1.1, 2020: 1.5, 2021: 1.4, 2022: 3.0, 2023: 1.2, 2024: 0.8, 2025: -0.1, 2026: 3.7}
+  worst places {'YDEN': -0.4, 'SCO': 0.1, 'YMIA': 0.5, 'YCLE': 0.6}
+  says 3 cents or more: 58% of the time, right direction 73%
+  says 5 cents or more: 38% of the time, right direction 74%
+  says 10 cents or more: 16% of the time, right direction 81%
+  90% range, choose: holds 84.7% of the time, half width 13 cents
+  90% range, final: holds 87.4% of the time, half width 20 cents
+
+premium, 4 ahead: final 18.1 -> 16.9 cents, 95% range of the gain [-0.6  3.3], better at 25 of 29 places
+  gain by year {2016: 1.5, 2017: -1.8, 2018: 1.7, 2019: 1.2, 2020: 2.1, 2021: 2.1, 2022: 2.5, 2023: 1.0, 2024: 1.4, 2025: -1.0, 2026: 3.6}
+  worst places {'YDEN': -1.7, 'SCO': -0.8, 'Y44HO': -0.1, 'SFL': -0.1}
+  says 3 cents or more: 70% of the time, right direction 65%
+  says 5 cents or more: 54% of the time, right direction 67%
+  says 10 cents or more: 26% of the time, right direction 70%
+  90% range, choose: holds 84.4% of the time, half width 25 cents
+  90% range, final: holds 85.7% of the time, half width 36 cents

@@ -3,10 +3,12 @@
 //   2. If EIA doesn't answer: the St. Louis Fed (FRED), which has EIA's prices for 5 regions and the US.
 //   3. Beside those, the monthly average of 14 more cities from the Bureau of Labor Statistics (BLS), which needs no key.
 //      If BLS doesn't answer, the months already in the file stay.
-//   4. If neither EIA nor FRED answers: prices.json stays as it was, and the run fails so GitHub sends an email.
+//   4. From all of these, an estimate for each state without a weekly price (estimates.mjs).
+//   5. If neither EIA nor FRED answers: prices.json stays as it was, and the run fails so GitHub sends an email.
 // Keys come from the repository secrets EIA_API_KEY and FRED_API_KEY and are never written anywhere.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { modelNote, stateEstimates } from './estimates.mjs';
 
 const FILE = 'prices.json';
 const WEEKS = 52; // EIA sends at most 5,000 prices at a time, which is 57 weeks of these fuels and areas
@@ -150,5 +152,18 @@ if (result.via === 'FRED' && before?.weeks[0] === result.weeks[0]) {
 }
 // the weekly prices are saved even when BLS doesn't answer
 const metros = (await tryThreeTimes('BLS', () => fromBls(before))) || before?.metros || {};
-writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices, and U.S. Bureau of Labor Statistics (BLS), monthly average prices (metros)', ...result, metros }) + '\n');
+
+// the prices are saved even when the estimates can't be made: the app then uses the wider area's price
+let estimates = {};
+try {
+  const facts = JSON.parse(readFileSync('state-facts.json', 'utf8'));
+  estimates = { model: modelNote(facts), states: stateEstimates(result, metros, facts) };
+  // the same estimates as last time keep their date, so a run with nothing new changes nothing
+  if (JSON.stringify(before?.states) === JSON.stringify(estimates.states) && before.weeks[0] === result.weeks[0]) estimates.model.made = before.model.made;
+  if (Date.now() - new Date(facts.taxes + '-01') > 300 * 864e5) console.log(`The state taxes are from ${facts.taxes}. EIA has newer ones: see MODEL_INTEGRATION.md.`);
+} catch (e) {
+  console.log('No state estimates this time. ' + e.message);
+}
+writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices, and U.S. Bureau of Labor Statistics (BLS), monthly average prices (metros)', ...result, metros, ...estimates }) + '\n');
 console.log(`Prices from ${result.via}. Newest week: ${result.weeks[0]}. Cities from BLS: ${Object.keys(metros).length}, newest month: ${Object.values(metros).map((m) => m.regular?.month || '').sort().pop()}`);
+console.log(`States estimated: ${Object.keys(estimates.states || {}).length}`);
