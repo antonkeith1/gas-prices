@@ -13,3 +13,5 @@ it was and the run fails. To run the job by hand: Actions, Update gas prices, Ru
 
 This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of
 St. Louis. EIA does not endorse it either.
+
+`places-tools/` makes the place and address lists for the Gas Fund app. See [its README](places-tools/README.md).
