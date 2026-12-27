@@ -7,8 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const FILE = 'prices.json';
-const WEEKS = 60;
-const FUELS = { EPMR: 'regular', EPMP: 'premium' };
+const WEEKS = 52; // EIA sends at most 5,000 prices at a time, which is 57 weeks of these fuels and areas
+const FUELS = { EPMR: 'regular', EPMM: 'midgrade', EPMP: 'premium' };
 const AREAS = [
   'YBOS', 'YORD', 'YCLE', 'YDEN', 'Y44HO', 'Y05LA', 'YMIA', 'Y35NY', 'Y05SF', 'Y48SE', // cities
   'SCA', 'SCO', 'SFL', 'SMA', 'SMN', 'SNY', 'SOH', 'STX', 'SWA', // states
@@ -44,7 +44,7 @@ async function tryThreeTimes(name, job) {
   return null;
 }
 
-const emptyAreas = (weeks) => Object.fromEntries(AREAS.map((a) => [a, { regular: weeks.map(() => null), premium: weeks.map(() => null) }]));
+const emptyAreas = (weeks) => Object.fromEntries(AREAS.map((a) => [a, Object.fromEntries(Object.values(FUELS).map((fuel) => [fuel, weeks.map(() => null)]))]));
 
 function fromEia() {
   const rows = read('https://api.eia.gov/v2/petroleum/pri/gnd/data/', [
@@ -55,7 +55,7 @@ function fromEia() {
     ...AREAS.map((a) => ['facets[duoarea][]', a]),
     ['sort[0][column]', 'period'],
     ['sort[0][direction]', 'desc'],
-    ['length', String((WEEKS + 2) * AREAS.length * 2)],
+    ['length', String((WEEKS + 2) * AREAS.length * Object.keys(FUELS).length)],
   ]).response?.data;
   if (!rows?.length) throw new Error('No prices came back.');
   const weeks = [...new Set(rows.map((r) => r.period))].sort().reverse().slice(0, WEEKS);
@@ -71,7 +71,7 @@ function fromEia() {
 function fromFred(before) {
   const found = [];
   for (const [area, code] of Object.entries(FRED)) {
-    for (const [fuel, name] of [['regular', 'GASREG'], ['premium', 'GASPRM']]) {
+    for (const [fuel, name] of [['regular', 'GASREG'], ['midgrade', 'GASMID'], ['premium', 'GASPRM']]) {
       const { observations } = read('https://api.stlouisfed.org/fred/series/observations', [
         ['series_id', name + code + 'W'],
         ['api_key', FRED_API_KEY],
@@ -86,8 +86,8 @@ function fromFred(before) {
   const weeks = [...new Set([...(before?.weeks || []), ...found.map((f) => f.week)])].sort().reverse().slice(0, WEEKS);
   const areas = emptyAreas(weeks);
   for (const area of AREAS) {
-    for (const fuel of ['regular', 'premium']) {
-      weeks.forEach((week, i) => { areas[area][fuel][i] = before?.areas[area]?.[fuel][before.weeks.indexOf(week)] ?? null; });
+    for (const fuel of Object.values(FUELS)) {
+      weeks.forEach((week, i) => { areas[area][fuel][i] = before?.areas[area]?.[fuel]?.[before.weeks.indexOf(week)] ?? null; });
     }
   }
   for (const { area, fuel, week, price } of found) if (weeks.includes(week)) areas[area][fuel][weeks.indexOf(week)] = price;

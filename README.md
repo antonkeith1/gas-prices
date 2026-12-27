@@ -1,6 +1,6 @@
 # gas-prices
 
-Weekly average gas prices for US cities, states and regions, copied to `prices.json` by a
+Weekly average prices of regular, mid-grade and premium gas for US cities, states and regions, copied to `prices.json` by a
 scheduled job (Monday, Tuesday and Wednesday evenings).
 
 | Order | Source | Covers | Key (repository secret) |
