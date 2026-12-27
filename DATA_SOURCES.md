@@ -16,7 +16,7 @@ Reviewed December 27, 2026, by reading the pages linked here. This is not legal 
 - EIA, https://www.eia.gov/about/copyrights_reuse.php and https://www.eia.gov/opendata/terms-of-service.php: name EIA as the source, don't use its logo,
   don't suggest it endorses the app, and don't present changed numbers as EIA's. The app calls the new numbers estimates, made from EIA and BLS data.
 - BLS, https://www.bls.gov/developers/termsOfService.htm: give the date the data was read, and say that BLS cannot vouch for data or analyses after
-  they were retrieved. That sentence is in README.md.
+  they were retrieved. That sentence is in README.md and in the app's credits, and the date is `blsRead` in `prices.json`.
 - Storing, retraining, combining and selling an app with them: nothing on these pages forbids it, and public domain works carry no such limits.
 
 **When they come out**
