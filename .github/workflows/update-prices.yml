@@ -25,3 +25,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update gas prices"
           git push
+      # The app reads prices.json from jsDelivr, which keeps a copy for up to 12 hours. This asks it for a new one.
+      # If that doesn't work, phones get the new prices when the copy runs out
+      - name: Tell jsDelivr the prices changed
+        continue-on-error: true
+        run: curl -fsS --retry 2 --max-time 30 https://purge.jsdelivr.net/gh/${{ github.repository }}@main/prices.json
