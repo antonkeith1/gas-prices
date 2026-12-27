@@ -1,0 +1,75 @@
+BLS minus EIA, same city (cents): average {'Boston': 2.9, 'New York': 10.7, 'Chicago': 2.4, 'Miami': 6.1, 'Houston': -0.5, 'Denver': 0.4, 'Los Angeles': 17.3, 'San Francisco': 12.9, 'Seattle': -0.1} 
+  average distance 8.6
+                           mean                       p90                   
+truth                       BLS          EIA          BLS          EIA      
+period                   choose final choose final choose final choose final
+model                                                                       
+A region                   13.3  17.3    9.5  13.6   27.9  44.6   24.7  40.8
+I SEDS 0.25                13.1  17.1    9.4  13.0   25.1  40.0   24.2  39.4
+I SEDS 0.5                 13.6  18.0    9.3  12.6   26.9  40.6   24.3  38.6
+I SEDS 0.75                14.7  20.0    9.4  12.6   30.7  45.2   24.2  38.1
+I SEDS 1                   16.7  23.9    9.6  12.8   32.4  56.1   23.8  37.5
+I SEDS 3 years 0.5         13.4  17.8    9.2  12.9   25.8  38.9   23.7  39.7
+I SEDS ratio               20.0  23.6    9.8  12.7   37.6  54.9   24.3  37.2
+J neighbors 200 mi         13.6  17.4    9.5  13.9   27.9  46.8   24.7  40.8
+J neighbors 400 mi         16.6  20.3   13.4  18.2   38.6  56.4   33.2  41.9
+J neighbors 800 mi         15.5  19.1   11.8  13.4   36.7  55.5   29.2  35.7
+Rest + SEDS 0.5            12.6  17.0    9.2  12.6   24.8  37.9   23.3  38.6
+Rest + SEDS 1              15.1  21.0    9.5  12.8   29.8  50.0   23.3  37.1
+Rest + tax 0.5             11.7  18.5    7.8  10.6   23.9  56.1   18.9  28.7
+Rest + tax 0.75            12.2  19.3    7.7   9.5   23.7  58.8   17.5  22.8
+Rest + tax 1               13.1  20.4    7.8   8.6   25.6  60.4   17.6  18.7
+Rest of region             13.1  18.1    9.4  13.6   26.0  52.7   24.6  41.0
+Tax 0.5                    12.4  18.0    7.9  10.5   25.6  45.4   19.0  27.9
+Tax 0.5 + SEDS 0.5         12.3  17.7    8.1  10.2   23.8  35.9   17.7  26.2
+Tax 0.75                   13.2  18.9    7.8   9.5   25.8  48.8   17.9  22.4
+Tax 1                      14.5  20.2    7.9   8.5   29.3  53.2   17.8  18.5
+Tax 1 + untaxed SEDS 0.5   12.8  17.2    8.1  10.0   25.3  35.4   17.7  24.6
+
+EIA, average miss by place since 2018-06, cents
+      A region  Rest of region  Tax 1  Rest + tax 1  Rest + SEDS 1  I SEDS 1  J neighbors 400 mi
+SCO       12.7            12.7   10.1          10.1            9.7       9.7                12.7
+SFL        6.1             6.1    4.2           4.2            6.4       6.4                 6.1
+SMA        2.3             2.3    2.6           2.6            2.3       2.3                 4.0
+SMN        5.3             5.1    6.9           6.6            7.7       7.5                21.8
+SNY        4.2             4.2   12.0          12.0            5.2       5.2                 3.8
+SOH        6.0             5.8    6.2           6.2            8.0       7.9                24.2
+STX        3.1             3.1    2.3           2.3            2.4       2.4                 3.1
+SWA       19.6            19.6   10.8          10.8           19.1      19.1                19.6
+YORD      39.5            39.3   17.9          18.0           34.9      36.3                40.4
+
+EIA, signed by place since 2018-06, cents
+      A region  Rest of region  Tax 1  Rest + tax 1  Rest + SEDS 1  I SEDS 1  J neighbors 400 mi
+SCO       11.3            11.3    7.3           7.3            2.7       2.7                11.3
+SFL       -6.0            -6.0   -3.0          -3.0           -6.2      -6.2                -6.0
+SMA        1.3             1.3    1.6           1.6            0.3       0.3                -3.5
+SMN        1.4             1.5   -4.9          -4.6            6.3       5.4                21.8
+SNY        2.7             2.7  -11.8         -11.8           -4.3      -4.3                 2.1
+SOH        1.0             1.1    2.0           1.6            6.1       5.7                24.2
+STX        2.7             2.7    1.6           1.6            1.5       1.5                 2.7
+SWA      -19.2           -19.2    1.4           1.4          -18.5     -18.5               -19.2
+YORD     -39.5           -39.3  -17.9         -18.0          -34.9     -36.3               -40.4
+
+BLS, average miss by place since 2018-06, cents
+              A region  Rest of region  Tax 1  Rest + tax 1  Rest + SEDS 1  I SEDS 1  J neighbors 400 mi
+Philadelphia       3.5             3.2   16.9          11.4            7.7       9.8                 6.1
+Detroit           14.3            14.2    7.4           7.8           15.8      17.0                 7.2
+St. Louis          8.6             8.8    9.1           9.2            8.0       8.2                29.6
+Washington         6.8             7.6    7.9          11.3           21.2      23.2                 5.7
+Atlanta            5.6             5.3    6.7           6.8           11.1       8.9                 5.6
+Baltimore         14.4            15.4   13.6           8.6           16.1      18.0                12.3
+Phoenix           24.7            17.5   15.3          14.1           10.4      13.5                37.9
+Honolulu          57.0            66.7   71.4          72.4           20.0      23.6                57.0
+Anchorage         12.2            13.6   22.4          23.5           62.0      72.3                12.2
+
+BLS, signed by place since 2018-06, cents
+              A region  Rest of region  Tax 1  Rest + tax 1  Rest + SEDS 1  I SEDS 1  J neighbors 400 mi
+Philadelphia      -0.7             0.5   16.9          11.4            7.6       9.6                -5.0
+Detroit          -13.6           -13.4   -4.2          -4.4          -15.3     -16.7                -1.6
+St. Louis          5.9             6.1   -8.0          -8.2           -2.1      -3.5                29.6
+Washington         5.7             7.0   -5.3         -10.9           21.2      23.2                 2.6
+Atlanta            2.7            -0.5   -1.7          -3.3          -10.7      -7.4                 2.7
+Baltimore         13.8            15.1   13.3           7.8           15.9      17.9                10.6
+Phoenix           21.6            13.6    8.1           8.8           -2.6       5.0                36.1
+Honolulu         -57.0           -66.7  -71.4         -72.4            1.1      11.4               -57.0
+Anchorage          4.0            -5.7  -19.9         -20.9           62.0      72.3                 4.0

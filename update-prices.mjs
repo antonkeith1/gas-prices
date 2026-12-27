@@ -1,10 +1,14 @@
 // Copies weekly average gas prices into prices.json, for the Gas Fund app to read.
 //   1. EIA, the US government source: 10 cities, 9 states, every region.
 //   2. If EIA doesn't answer: the St. Louis Fed (FRED), which has EIA's prices for 5 regions and the US.
-//   3. If neither answers: prices.json stays as it was, and the run fails so GitHub sends an email.
+//   3. Beside those, the monthly average of 14 more cities from the Bureau of Labor Statistics (BLS), which needs no key.
+//      If BLS doesn't answer, the months already in the file stay.
+//   4. From all of these, an estimate for each state without a weekly price (estimates.mjs).
+//   5. If neither EIA nor FRED answers: prices.json stays as it was, and the run fails so GitHub sends an email.
 // Keys come from the repository secrets EIA_API_KEY and FRED_API_KEY and are never written anywhere.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { modelNote, stateEstimates } from './estimates.mjs';
 
 const FILE = 'prices.json';
 const WEEKS = 52; // EIA sends at most 5,000 prices at a time, which is 57 weeks of these fuels and areas
@@ -15,6 +19,9 @@ const AREAS = [
   'R1X', 'R1Y', 'R1Z', 'R10', 'R20', 'R30', 'R40', 'R5XCA', 'R50', 'NUS', // regions and the US
 ];
 const FRED = { R10: 'EC', R20: 'MW', R30: 'GC', R40: 'RM', R50: 'WC', NUS: '' }; // as in GASREGRMW
+
+const CITIES = ['S12B', 'S23B', 'S24A', 'S24B', 'S35A', 'S35C', 'S35D', 'S35E', 'S37A', 'S48A', 'S49C', 'S49E', 'S49F', 'S49G'];
+const BLS_FUELS = { 74714: 'regular', 74715: 'midgrade', 74716: 'premium' }; // series APU + city + fuel
 
 const { EIA_API_KEY, FRED_API_KEY } = process.env;
 const hide = (text) => [EIA_API_KEY, FRED_API_KEY].filter(Boolean).reduce((t, key) => t.split(key).join('<key>'), String(text));
@@ -94,6 +101,33 @@ function fromFred(before) {
   return { via: 'FRED', weeks, areas };
 }
 
+// The newest month of each city and fuel: { S35D: { regular: { month: '2026-11', value: 3.41 }, ... } }
+function fromBls(before) {
+  const metros = structuredClone(before?.metros || {});
+  const year = new Date().getFullYear();
+  let found = 0;
+  for (const [code, fuel] of Object.entries(BLS_FUELS)) {
+    const text = execFileSync('curl', ['--silent', '--show-error', '--max-time', '60', '--header', 'Content-Type: application/json', '--data',
+      JSON.stringify({ seriesid: CITIES.map((city) => 'APU' + city + code), startyear: String(year - 1), endyear: String(year) }),
+      'https://api.bls.gov/publicAPI/v1/timeseries/data/'], { encoding: 'utf8' });
+    if (!text.startsWith('{')) throw new Error('The answer was: ' + text.slice(0, 200));
+    const { status, message, Results } = JSON.parse(text);
+    if (status !== 'REQUEST_SUCCEEDED') throw new Error(String(message));
+    for (const { seriesID, data } of Results.series) {
+      const city = seriesID.slice(3, 7);
+      const [newest] = data
+        .filter((r) => /^M(0[1-9]|1[0-2])$/.test(r.period) && isPrice(Number(r.value)))
+        .map((r) => ({ month: r.year + '-' + r.period.slice(1), value: Number(r.value) }))
+        .sort((a, b) => b.month.localeCompare(a.month));
+      if (!newest || !CITIES.includes(city) || metros[city]?.[fuel]?.month > newest.month) continue;
+      metros[city] = { ...metros[city], [fuel]: newest };
+      found++;
+    }
+  }
+  if (!found) throw new Error('No city prices came back.');
+  return metros;
+}
+
 const old = (() => { try { return readFileSync(FILE, 'utf8'); } catch { return ''; } })();
 const before = old ? JSON.parse(old) : null;
 
@@ -116,5 +150,20 @@ if (result.via === 'FRED' && before?.weeks[0] === result.weeks[0]) {
   console.log('FRED has nothing newer. prices.json was not changed.');
   process.exit(0);
 }
-writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices', ...result }) + '\n');
-console.log('Prices from ' + result.via + '. Newest week: ' + result.weeks[0]);
+// the weekly prices are saved even when BLS doesn't answer
+const metros = (await tryThreeTimes('BLS', () => fromBls(before))) || before?.metros || {};
+
+// the prices are saved even when the estimates can't be made: the app then uses the wider area's price
+let estimates = {};
+try {
+  const facts = JSON.parse(readFileSync('state-facts.json', 'utf8'));
+  estimates = { model: modelNote(facts), states: stateEstimates(result, metros, facts) };
+  // the same estimates as last time keep their date, so a run with nothing new changes nothing
+  if (JSON.stringify(before?.states) === JSON.stringify(estimates.states) && before.weeks[0] === result.weeks[0]) estimates.model.made = before.model.made;
+  if (Date.now() - new Date(facts.taxes + '-01') > 300 * 864e5) console.log(`The state taxes are from ${facts.taxes}. EIA has newer ones: see MODEL_INTEGRATION.md.`);
+} catch (e) {
+  console.log('No state estimates this time. ' + e.message);
+}
+writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices, and U.S. Bureau of Labor Statistics (BLS), monthly average prices (metros)', ...result, metros, ...estimates }) + '\n');
+console.log(`Prices from ${result.via}. Newest week: ${result.weeks[0]}. Cities from BLS: ${Object.keys(metros).length}, newest month: ${Object.values(metros).map((m) => m.regular?.month || '').sort().pop()}`);
+console.log(`States estimated: ${Object.keys(estimates.states || {}).length}`);
