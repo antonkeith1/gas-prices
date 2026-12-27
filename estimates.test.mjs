@@ -73,6 +73,13 @@ test('the job writes prices, cities and estimates, and no key', () => {
   assert.match(out.model.version, /^\d+\.\d+\.\d+$/);
   assert.ok(!/NaN|Infinity|secret-key/.test(text + stdout));
   assert.equal(job({ before: text }).text, text); // nothing new: the same file
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(out.blsRead, today);
+  // the day stays with numbers that didn't change or couldn't be read again, and moves with new ones
+  const then = (metros) => JSON.stringify({ ...out, blsRead: '2026-12-01', metros });
+  assert.equal(job({ before: then(out.metros) }).out.blsRead, '2026-12-01');
+  assert.equal(job({ before: then(out.metros), bls: false }).out.blsRead, '2026-12-01');
+  assert.equal(job({ before: then({}) }).out.blsRead, today);
 });
 test('no answer from EIA: the file stays as it was and the run fails', () => {
   const before = JSON.stringify({ weeks, areas: file().areas });

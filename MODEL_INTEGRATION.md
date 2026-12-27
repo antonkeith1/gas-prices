@@ -8,6 +8,7 @@
 ## What is new in prices.json
 
 `source`, `via`, `weeks`, `areas` and `metros` are as they were. Versions of the app that don't know the two new parts ignore them.
+`blsRead` is the day the numbers in `metros` were read, which BLS asks to be shown.
 
 ```
 "model":  { "version": "1.0.0", "made": "2026-12-28", "taxes": "2026-07", "ranges": { "city": { "regular": 0.12, ... }, "tax": ..., "month": ... } }

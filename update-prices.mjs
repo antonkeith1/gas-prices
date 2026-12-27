@@ -151,7 +151,11 @@ if (result.via === 'FRED' && before?.weeks[0] === result.weeks[0]) {
   process.exit(0);
 }
 // the weekly prices are saved even when BLS doesn't answer
-const metros = (await tryThreeTimes('BLS', () => fromBls(before))) || before?.metros || {};
+const fresh = await tryThreeTimes('BLS', () => fromBls(before));
+const metros = fresh || before?.metros || {};
+// BLS asks for the day its numbers were read. The same numbers as last time keep their day
+const sameCities = JSON.stringify(before?.metros) === JSON.stringify(metros);
+const blsRead = fresh && !(sameCities && before.blsRead) ? new Date().toISOString().slice(0, 10) : before?.blsRead;
 
 // the prices are saved even when the estimates can't be made: the app then uses the wider area's price
 let estimates = {};
@@ -164,6 +168,6 @@ try {
 } catch (e) {
   console.log('No state estimates this time. ' + e.message);
 }
-writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices, and U.S. Bureau of Labor Statistics (BLS), monthly average prices (metros)', ...result, metros, ...estimates }) + '\n');
+writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices, and U.S. Bureau of Labor Statistics (BLS), monthly average prices (metros)', ...result, metros, blsRead, ...estimates }) + '\n');
 console.log(`Prices from ${result.via}. Newest week: ${result.weeks[0]}. Cities from BLS: ${Object.keys(metros).length}, newest month: ${Object.values(metros).map((m) => m.regular?.month || '').sort().pop()}`);
 console.log(`States estimated: ${Object.keys(estimates.states || {}).length}`);

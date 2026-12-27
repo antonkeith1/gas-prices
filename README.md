@@ -10,8 +10,8 @@ scheduled job (Monday, Tuesday and Wednesday evenings).
 | Beside these | U.S. Bureau of Labor Statistics (BLS), monthly average prices | 14 more cities, under `metros` | none |
 
 The file also has an estimate for each state without a weekly price, under `states`. See [MODEL_REPORT.md](MODEL_REPORT.md) for how good they are,
-[DATA_SOURCES.md](DATA_SOURCES.md) for permissions and [MODEL_INTEGRATION.md](MODEL_INTEGRATION.md) for how it all fits together. BLS data was last read on the
-date in `model.made`.
+[DATA_SOURCES.md](DATA_SOURCES.md) for permissions and [MODEL_INTEGRATION.md](MODEL_INTEGRATION.md) for how it all fits together. The BLS data in the file was read on the
+date in `blsRead`.
 
 The second source is used only when the first does not answer. If neither does, the file stays as
 it was and the run fails. To run the job by hand: Actions, Update gas prices, Run workflow.
