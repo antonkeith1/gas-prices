@@ -20,6 +20,7 @@ python3 boulder-county.py raw                                     # Boulder Coun
 python3 build_places.py raw extra.json squares                    # goes on where it was if it is stopped
 python3 pack.py squares online 2026-12-24                         # the files that go online
 node bundle.mjs squares online "<App files>/src/place-lists"      # Boulder and the index, which come with the app
+python3 towns.py online "<App files>/src/place-lists/towns.json"   # towns and airports by name, which come with the app
 node pack-parts.mjs online parts 2026-12-24                       # to move them to the computer that puts them online
 ```
 
@@ -44,7 +45,7 @@ node anywhere.mjs <place-search.js> squares schools.json          # each looked 
 Overture Maps Foundation, release 2026-12-16:
 
 - Places: CDLA-Permissive-2.0, with Foursquare places (Apache-2.0) and All the Places (CC0-1.0).
-- Streets, parks, buildings and neighborhoods: OpenStreetMap contributors (ODbL 1.0).
+- Streets, parks, buildings, neighborhoods, towns and airports: OpenStreetMap contributors (ODbL 1.0).
 - Street addresses: the National Address Database of the US Department of Transportation (public domain), and address lists of
   counties and cities in California and Florida (public records), San Francisco and Lackawanna County, PA (PDDL-1.0), and Fresno
   County, CA and New Orleans (CC0-1.0). These are used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened
