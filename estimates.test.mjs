@@ -19,8 +19,9 @@ const metro = (value, month = '2026-11') => Object.fromEntries(FUELS.map((f) => 
 test('every state and DC has a price of its own or an estimate', () => {
   const found = stateEstimates(file(), {}, facts);
   assert.equal(new Set([...Object.keys(found), ...WEEKLY]).size, 51);
-  assert.deepEqual(Object.keys(found).filter((s) => WEEKLY.includes(s)), []);
-  for (const [state, fuels] of Object.entries(found)) for (const f of FUELS) if (!['AK', 'HI'].includes(state)) assert.ok(Number.isFinite(fuels[f].add), state);
+  // a state with its own weekly gas price gets only a diesel estimate, and California, which has both, gets none
+  for (const s of WEEKLY) assert.deepEqual(Object.keys(found[s] || {}), s === 'CA' ? [] : ['diesel']);
+  for (const [state, fuels] of Object.entries(found)) for (const f of FUELS) if (!['AK', 'HI', ...WEEKLY].includes(state)) assert.ok(Number.isFinite(fuels[f].add), state);
 });
 test('a city counts for half, and all of it in Alaska and Hawaii', () => {
   const found = stateEstimates(file(), { S23B: metro(3.2), S49F: metro(4.5) }, facts);
@@ -39,6 +40,23 @@ test('taxes: half of the gap to the region, weighted by gallons', () => {
   assert.equal(found.WY.regular.add, 0.2); // five states: the average is 0.40
   assert.equal(found.UT.regular.add, -0.05);
   assert.equal(found.IA.regular.add, 0);
+});
+test('diesel: all of the gap, by its own taxes and gallons, and never in Alaska and Hawaii', () => {
+  const states = Object.fromEntries(Object.keys(facts.states).map((s) => [s, [0.3, 100]]));
+  states.WY = [0.8, 100];
+  const found = stateEstimates(file(), { S49F: metro(4.5) }, { states: facts.states, diesel: { states } });
+  assert.deepEqual(found.WY.diesel, { add: 0.4, from: 'tax' });
+  assert.deepEqual(found.CO.diesel, { add: -0.1, from: 'tax' });
+  for (const s of ['AK', 'HI']) assert.ok(found[s] && !('diesel' in found[s]), s);
+  // the gas estimates are the same with and without it
+  const without = stateEstimates(file(), {}, { states: facts.states });
+  for (const s of Object.keys(without)) for (const f of FUELS) assert.deepEqual(stateEstimates(file(), {}, facts)[s][f], without[s][f]);
+});
+test('diesel of the real tax table: the states that were furthest off move the right way', () => {
+  const found = stateEstimates(file(), {}, facts);
+  for (const s of ['IL', 'IN', 'WA', 'PA']) assert.ok(found[s].diesel.add > 0.1, s);
+  for (const s of ['DE', 'NH', 'OK']) assert.ok(found[s].diesel.add < -0.1, s);
+  for (const fuels of Object.values(found)) assert.ok(!fuels.diesel || Math.abs(fuels.diesel.add) < 0.5);
 });
 test('ranges are there for each kind and fuel', () => {
   for (const r of Object.values(RANGES)) for (const f of FUELS) assert.ok(r[f] > 0.05 && r[f] < 0.5);
@@ -71,7 +89,7 @@ test('the job writes prices, cities and estimates, and no key', () => {
   assert.equal(status, 0, stdout);
   assert.deepEqual(out.weeks, weeks);
   assert.deepEqual(out.states.MI.regular, { add: 0.2, from: 'S23B' });
-  assert.equal(Object.keys(out.states).length, 42);
+  assert.equal(Object.keys(out.states).length, 50);
   assert.match(out.model.version, /^\d+\.\d+\.\d+$/);
   assert.ok(!/NaN|Infinity|secret-key/.test(text + stdout));
   assert.equal(job({ before: text }).text, text); // nothing new: the same file
@@ -105,7 +123,7 @@ test('diesel sits beside gas, only where EIA has it, and wrong prices are left o
   assert.deepEqual(areas.R40.diesel, weeks.map((w) => (w === '2026-12-14' ? null : 4.5)));
   assert.ok(!Object.entries(areas).some(([a, fuels]) => 'diesel' in fuels && /^Y|^S(?!CA)/.test(a)));
   assert.equal(areas.R40.regular[0], 3);
-  assert.equal(states.MI.diesel, undefined);
+  assert.equal(states.MI.diesel.from, 'tax');
 });
 test('no diesel answer: gas is still new, and diesel keeps the weeks it had', () => {
   const before = job().out;

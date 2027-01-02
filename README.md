@@ -12,7 +12,7 @@ scheduled job (Monday, Tuesday and Wednesday evenings).
 Diesel (`diesel`, all No. 2 diesel) is there for the regions, the US and California, because EIA has no weekly diesel price for cities or
 other states. It is asked for by itself, so a problem with it never stops the gas prices.
 
-The file also has an estimate for each state without a weekly price, under `states`. See [MODEL_REPORT.md](MODEL_REPORT.md) for how good they are,
+The file also has an estimate for each state without a weekly price, under `states`. For diesel that is every state but California, Alaska and Hawaii. See [MODEL_REPORT.md](MODEL_REPORT.md) for how good they are,
 [DATA_SOURCES.md](DATA_SOURCES.md) for permissions and [MODEL_INTEGRATION.md](MODEL_INTEGRATION.md) for how it all fits together. The BLS data in the file was read on the
 date in `blsRead`.
 

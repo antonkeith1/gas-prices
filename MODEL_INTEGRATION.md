@@ -11,9 +11,12 @@
 `blsRead` is the day the numbers in `metros` were read, which BLS asks to be shown.
 
 ```
-"model":  { "version": "1.0.0", "made": "2026-12-28", "taxes": "2026-07", "ranges": { "city": { "regular": 0.12, ... }, "tax": ..., "month": ... } }
+"model":  { "version": "1.1.0", "made": "2026-12-28", "taxes": "2026-07", "ranges": { "city": { "regular": 0.12, ... }, "tax": ..., "month": ... } }
 "states": { "MI": { "regular": { "add": 0.114, "from": "S23B" }, "midgrade": ..., "premium": ... }, "WY": { "regular": { "add": -0.043, "from": "tax" }, ... } }
 ```
+
+`diesel` is there for every state but California (own price), Alaska and Hawaii (not in EIA's survey), always `from` `tax`. The eight other states with a
+weekly gas price are in `states` only for it.
 
 `add` is dollars to add to the region's newest weekly price. `from` is the city it goes by, or `tax`. One file instead of a separate `predictions.json`,
 because it adds about 9 KB with the cities, always matches its prices, and is one download less. A sum to add can't go out of date the way a price can.
@@ -37,12 +40,13 @@ address ran out after a few requests. The job tries 3 times and three evenings a
 
 - `node --test`: the rules, and the whole job with stand-ins for EIA and BLS.
 - `model/`: `pip install -r model/requirements.txt`, then in `model/` run `python test_known_places.py`, `test_unseen_places.py`, `test_state_rules.py`,
-  `test_monthly_cities.py`, `test_city_distance.py`, `test_final_rules.py`, `test_forecasts.py` and then `check_forecast.py`. Each takes under a minute.
+  `test_monthly_cities.py`, `test_diesel_states.py`, `test_city_distance.py`, `test_final_rules.py`, `test_forecasts.py` and then `check_forecast.py`. Each takes under a minute.
 
 ## Keeping it current
 
 - Taxes, in February and August: `sh model/download.sh <folder>`, add `pr_all.csv` and `pr_ex_mg.xlsx` from EIA, then in `model/` run
   `python prepare_data.py <folder>` and `python state_facts.py`. The job's log says so when the taxes are over 10 months old.
+  It needs `pdftotext` for the old tax tables. Read New York's note in the new tax table, and change `NOT_IN_DIESEL_TAX` if it did.
 - Once a year: run the tests again. If a rule no longer beats the region, take it out. If the ranges changed, update `RANGES` in `estimates.mjs`.
 - Raise `VERSION` in `estimates.mjs` with every change to a rule or range.
 - If EIA adds or drops a state, change `AREAS` in `update-prices.mjs`. The estimates follow by themselves.

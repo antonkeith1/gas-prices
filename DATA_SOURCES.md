@@ -7,6 +7,9 @@ Reviewed December 27, 2026, by reading the pages linked here. This is not legal 
 | Weekly retail gasoline prices (form EIA-878), 29 areas, 3 grades | https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm and the EIA API | US government work, public domain. Name EIA and the date | `prices.json`, all tests |
 | Weekly retail diesel prices (form EIA-888), 5 regions, the 3 parts of the East Coast, the West Coast without California, California and the US | https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm and the EIA API | The same | `diesel` in `prices.json` |
 | State gasoline taxes and fees, twice a year | https://www.eia.gov/petroleum/marketing/monthly/xls/fueltaxes.xlsx | The same | `state-facts.json` |
+| State diesel taxes and fees, the same file, and Table EN1 of the Petroleum Marketing Monthly, 2004 to 2010 | https://www.eia.gov/petroleum/marketing/monthly/archive/ | The same | `state-facts.json`, tests |
+| Monthly diesel prices through retail outlets before tax, 23 states, to February 2011 | https://www.eia.gov/dnav/pet/xls/PET_PRI_DIST_A_EPD2D_PTC_DPGAL_M.xls | The same | Tests only |
+| Highway diesel sold by state, to 2020 | https://www.eia.gov/dnav/pet/xls/PET_CONS_821USE_A_EPD2D_VHN_MGAL_A.xls | The same | Weights in `state-facts.json`, tests |
 | State Energy Data System, yearly prices and spending (MGTCD, MGTCV) | https://www.eia.gov/state/seds/ | The same | Gallons for weights in `state-facts.json`. Its prices are only in tests |
 | Weekly gasoline stocks and refinery use | https://www.eia.gov/dnav/pet/pet_sum_sndw_dcus_nus_w.htm | The same | Tests only |
 | Monthly average prices, 23 metros, series APU + area + 74714, 74715, 74716 | https://api.bls.gov/publicAPI/v1/ | "In the public domain" except photographs and illustrations, https://www.bls.gov/bls/linksite.htm | `metros` and `states` in `prices.json`, tests |

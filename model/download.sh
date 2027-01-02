@@ -5,6 +5,11 @@ get() { curl --silent --show-error --fail --max-time 90 --remote-name "$1" || ec
 for fuel in EPMR EPMM EPMP EPM0; do get "https://www.eia.gov/dnav/pet/xls/PET_PRI_GND_A_${fuel}_PTE_DPGAL_W.xls"; done
 for key in WGTSTUS1w WPULEUS3w; do get "https://www.eia.gov/dnav/pet/hist_xls/$key.xls"; done
 get https://www.eia.gov/petroleum/marketing/monthly/xls/fueltaxes.xlsx
+# diesel: weekly prices, state prices before tax (they end in 2011), gallons sold and the old tax tables
+for file in PRI_GND_A_EPD2D_PTE_DPGAL_W PRI_DIST_A_EPD2D_PTC_DPGAL_M CONS_821USE_A_EPD2D_VHN_MGAL_A; do get "https://www.eia.gov/dnav/pet/xls/PET_$file.xls"; done
+for year in 2004 2005 2006 2007 2008 2009 2010; do
+  curl --silent --show-error --fail --max-time 90 --output "enote-$year.pdf" "https://www.eia.gov/petroleum/marketing/monthly/archive/$year/${year}_12/pdf/enote.pdf" || echo "not downloaded: enote-$year.pdf"
+done
 # BLS answers 25 requests a day for each internet address, with 25 series and 10 years in each
 year=$(date +%Y)
 for fuel in 74714 74715 74716; do

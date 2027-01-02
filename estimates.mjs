@@ -1,9 +1,11 @@
-// Estimates for the 42 places (41 states and DC) without a weekly price of their own. Tested in model/, see MODEL_REPORT.md.
+// Estimates for the 42 places (41 states and DC) without a weekly gas price of their own. Tested in model/, see MODEL_REPORT.md.
 //   A state with a city that has a price: half of the gap between that city and the region.
 //   Any other state: half of the gap between its gasoline taxes and the region's.
+//   Diesel: all of the gap between its diesel taxes and the region's, in every state but California, which has its own price, and
+//   Alaska and Hawaii, which EIA's diesel survey leaves out.
 //   Alaska and Hawaii: all of the gap of Anchorage and Honolulu, since the West Coast's fuel does not reach them the same way.
 // Each answer is dollars to add to the region's weekly price, so it stays right when that price moves.
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 const HALF = 0.5;
 const MONTHS_KEPT = 6; // an older monthly city price is not used
 
@@ -15,7 +17,7 @@ const CITY_OF = { IL: 'YORD', PA: 'S12B', MI: 'S23B', MO: 'S24B', DC: 'S35A', GA
 const ALONE = ['AK', 'HI'];
 
 // 9 of 10 past misses were smaller than this, in dollars, for the average price of an area. From model/test_final_rules.py and
-// model/test_city_distance.py. `month` is for a monthly city price moved by weekly ones
+// model/test_city_distance.py. Diesel has none: its real state prices end in 2011, too long ago to promise a range. `month` is for a monthly city price moved by weekly ones
 export const RANGES = {
   city: { regular: 0.12, midgrade: 0.14, premium: 0.15 },
   tax: { regular: 0.22, midgrade: 0.25, premium: 0.29 },
@@ -47,18 +49,23 @@ function taxGap({ states }, state, members) {
 // { WY: { regular: { add: -0.018, from: 'tax' }, ... }, MI: { regular: { add: 0.062, from: 'S23B' }, ... }, ... }
 export function stateEstimates(file, metros, facts) {
   const out = {};
+  const note = (state, fuel, add, from) => {
+    if (!(Math.abs(add) < (ALONE.includes(state) ? 3 : 1))) throw new Error(`The estimate for ${state} ${fuel} is not right: ${add}`);
+    out[state] = { ...out[state], [fuel]: { add: Math.round(add * 1000) / 1000, from } };
+  };
   for (const [region, list] of Object.entries(REGIONS)) {
     const members = list.split(' ');
     for (const state of members) {
-      if (file.areas['S' + state]) continue; // has a price of its own
-      out[state] = {};
-      for (const fuel of Object.keys(RANGES.city)) {
-        const gap = CITY_OF[state] ? cityGap(file, metros, CITY_OF[state], region, fuel) : null;
-        const add = gap !== null ? gap * (ALONE.includes(state) ? 1 : HALF) : ALONE.includes(state) ? null : HALF * taxGap(facts, state, members);
-        if (add === null) continue; // the app then shows the region as it is
-        if (!(Math.abs(add) < (ALONE.includes(state) ? 3 : 1))) throw new Error(`The estimate for ${state} ${fuel} is not right: ${add}`);
-        out[state][fuel] = { add: Math.round(add * 1000) / 1000, from: gap !== null ? CITY_OF[state] : 'tax' };
+      const alone = ALONE.includes(state);
+      if (!file.areas['S' + state]) { // no weekly gas price of its own
+        out[state] = {};
+        for (const fuel of Object.keys(RANGES.city)) {
+          const gap = CITY_OF[state] ? cityGap(file, metros, CITY_OF[state], region, fuel) : null;
+          if (gap !== null) note(state, fuel, gap * (alone ? 1 : HALF), CITY_OF[state]);
+          else if (!alone) note(state, fuel, HALF * taxGap(facts, state, members), 'tax'); // else the app shows the region as it is
+        }
       }
+      if (facts.diesel && !alone) note(state, 'diesel', taxGap(facts.diesel, state, members), 'tax');
     }
   }
   return out;
