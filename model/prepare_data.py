@@ -8,6 +8,8 @@ Series are found by the EIA key in each workbook's "Sourcekey" row, never by col
 """
 import csv
 import json
+import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +32,47 @@ def sheets(path):
         rows = [[None if c == "" else c for c in sheet.row_values(i)] for i in range(sheet.nrows)]
         out[sheet.name] = [[xlrd.xldate_as_datetime(r[0], 0), *r[1:]] if r and isinstance(r[0], float) else r for r in rows]
     return out
+
+
+def by_key(path, place):
+    """Every series of a workbook, named by `place`, which takes its EIA key."""
+    series = {}
+    for rows in list(sheets(path).values())[1:]:
+        for col, key in enumerate(rows[1]):
+            if col and key:
+                series[place(key)] = pd.Series({r[0]: r[col] for r in rows[3:] if r[0] is not None}, dtype=float)
+    table = pd.DataFrame(series).sort_index()
+    table.index = pd.to_datetime(table.index)
+    return table.dropna(how="all")
+
+
+def old_diesel_taxes(folder):
+    """State diesel taxes, 2004 to 2010, in cents: Table EN1 of EIA's Petroleum Marketing Monthly of each December."""
+    from common import STATE_NAMES
+    out = {}
+    for year in range(2004, 2011):
+        text = subprocess.run(["pdftotext", "-layout", str(folder / f"enote-{year}.pdf"), "-"], capture_output=True, text=True, check=True).stdout
+        for name, state in STATE_NAMES.items():
+            row = re.search(r"(?<!West )\b" + name.replace(" ", r"\s+") + r"[ .]*\d+\.\d+\s+(\d+\.\d+)\s+\d+\.\d+", text)
+            out.setdefault(year, {})[state] = float(row[1])  # stops here if a state is not found
+    return pd.DataFrame(out).T
+
+
+def diesel(folder, out):
+    """The files test_diesel_states.py and state_facts.py read."""
+    weeks = by_key(folder / "PET_PRI_GND_A_EPD2D_PTE_DPGAL_W.xls", lambda k: k.split("_")[3])
+    weeks.index = weeks.index.strftime("%Y-%m-%d")
+    weeks.to_csv(out / "weekly-diesel.csv", index_label="week")
+    states = by_key(folder / "PET_PRI_DIST_A_EPD2D_PTC_DPGAL_M.xls", lambda k: k.split("_")[-2]).loc["2004":]
+    states.index = states.index.strftime("%Y-%m")
+    states.dropna(axis=1, how="all").to_csv(out / "monthly-diesel-before-tax.csv", index_label="month")
+    sold = by_key(folder / "PET_CONS_821USE_A_EPD2D_VHN_MGAL_A.xls", lambda k: re.fullmatch(r"K2DVHN(.+)1", k)[1]).loc["2004":]
+    sold = sold[[c for c in sold if re.fullmatch("S[A-Z]{2}", c)]].rename(columns=lambda c: c[1:])
+    sold.index = sold.index.year
+    sold.to_csv(out / "diesel-gallons.csv", index_label="year")
+    old_diesel_taxes(folder).to_csv(out / "diesel-taxes-2004-2010.csv", index_label="year")
+    taxes(folder / "fueltaxes.xlsx", first=6).to_csv(out / "state-diesel-taxes.csv", index_label="month")
+    print(f"diesel: {len(weeks)} weeks to {weeks.index[-1]}, state prices to {states.index[-1]}, gallons to {sold.index[-1]}")
 
 
 def weekly(path, product):
@@ -69,8 +112,9 @@ def seds(folder):
     return price, spent[price.columns]
 
 
-def taxes(path):
-    """State taxes and fees on a gallon of gasoline, twice a year. Local taxes are not in EIA's total."""
+def taxes(path, first=1):
+    """State taxes and fees on a gallon, twice a year. Local taxes are not in EIA's total.
+    first: the column the fuel starts in, 1 for gasoline and 6 for diesel."""
     from common import REGION_OF, STATE_NAMES
     out = {}
     for sheet, rows in sheets(path).items():
@@ -79,7 +123,7 @@ def taxes(path):
         for r in rows:
             name = str(r[0] or "").split("[")[0].strip(" *")
             if name in STATE_NAMES:
-                found[STATE_NAMES[name]] = round(float(r[3] if r[3] is not None else (r[1] or 0) + (r[2] or 0)), 5)
+                found[STATE_NAMES[name]] = round(float(r[first + 2] if r[first + 2] is not None else (r[first] or 0) + (r[first + 1] or 0)), 5)
         assert set(found) == set(REGION_OF), (sheet, set(REGION_OF) - set(found))
         out[datetime.strptime(f"{month[:3]} {year}", "%b %Y").strftime("%Y-%m")] = found
     return pd.DataFrame(out).T.sort_index()
@@ -127,6 +171,7 @@ if __name__ == "__main__":
         table = monthly_cities(source, code)
         table.to_csv(out / f"monthly-cities-{name}.csv", index_label="month")
         print(f"BLS {name}: {table.shape[1]} metros, {table.index[0]} to {table.index[-1]}, {int(table.notna().sum().sum())} prices")
+    diesel(source, out)
     for name, key in OTHER.items():
         s = history(source / f"{key}.xls")
         s.to_csv(out / f"other-{name}.csv", index_label="day", header=["value"])

@@ -1,0 +1,49 @@
+
+choose, 2004 to 2007: 1046 prices, 22 states. Cents a gallon
+                      average miss  within 10 (%)  worst state
+share of the tax gap                                          
+0.00                           7.6           66.6         15.2
+0.25                           6.8           76.6         12.6
+0.50                           6.0           85.5         10.0
+0.75                           5.4           90.2          8.0
+1.00                           4.9           91.5          9.9
+
+final, 2008 to February 2011: 832 prices, 22 states. Cents a gallon
+                      average miss  within 10 (%)  worst state
+share of the tax gap                                          
+0.00                           8.7           64.8         20.7
+0.25                           7.6           70.1         17.6
+0.50                           6.7           75.1         14.5
+0.75                           6.1           80.3         11.7
+1.00                           5.7           85.0         12.0
+
+Gain of the full gap: 3.0 cents, 95% range over states 1.1 to 5.0. Better in 16 of 22
+Correlation of the tax gap and the region's miss: -0.87
+
+Final period by state. signed: estimate minus real
+       signed_region  signed_tax  miss_region  miss_tax  tax_gap
+state                                                           
+IL             -20.7        -8.3         20.7       8.4     12.3
+NJ              20.3         8.4         20.3       8.4    -11.9
+NH              16.7         7.7         16.7       8.2     -8.9
+DE              16.5         9.1         16.5       9.2     -7.4
+MD              15.6        10.5         15.6      10.5     -5.2
+VA              11.1         4.5         11.1       4.5     -6.6
+IN             -10.1        -1.1         10.1       2.7      8.9
+WA              -9.6         3.0          9.8       5.0     12.6
+MA               7.6         0.1          7.7       4.4     -7.4
+WV              -6.8         1.8          6.9       3.4      8.6
+MI              -6.5        -1.4          6.5       3.0      5.1
+WI              -5.1         0.9          5.7       3.4      6.1
+CT              -3.5         8.5          5.6       8.5     12.1
+MN              -2.6        -3.9          5.2       5.0     -1.2
+OR               4.6         3.7          5.0       4.3     -0.9
+NY               3.8         5.2          4.8       5.7      1.4
+ID              -3.9        -0.6          4.6       2.9      3.2
+PA               3.3        12.0          4.2      12.0      8.7
+RI               1.0         3.3          4.1       5.1      2.3
+VT              -2.6        -4.0          4.1       5.0     -1.3
+ME               0.1         2.0          3.5       3.7      1.9
+OH              -2.4        -1.3          3.4       2.5      1.2
+
+Alaska, region as it is: -115 to 41, average miss 32, with the tax gap 37

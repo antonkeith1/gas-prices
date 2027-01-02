@@ -13,6 +13,9 @@ REGION_STATES = {
     "R20": "IL IN IA KS KY MI MN MO NE ND SD OH OK TN WI", "R30": "AL AR LA MS NM TX", "R40": "CO ID MT UT WY",
     "R5XCA": "AK AZ HI NV OR WA", "R50": "CA",
 }
+# Dollars a gallon that EIA's diesel tax total leaves out and only its note gives: New York's prepaid sales tax, 18, 18 and 17 cents by
+# part of the state. Read the notes again with every new table
+NOT_IN_DIESEL_TAX = {"NY": 0.175}
 STATE_NAMES = dict(zip("Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Delaware,District of Columbia,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,New York,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(","),
                        "AL,AK,AZ,AR,CA,CO,CT,DE,DC,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY".split(",")))
 REGION_OF = {s: r for r, states in REGION_STATES.items() for s in states.split()}

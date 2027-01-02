@@ -1,6 +1,6 @@
 # Gas price estimates: what was tested and what won
 
-December 27, 2026. Model version 1.0.0. Every number here comes from a script in `model/`, and its output is in `model/results/`.
+December 27, 2026, diesel added January 2, 2027. Model version 1.1.0. Every number here comes from a script in `model/`, and its output is in `model/results/`.
 All misses are averages of (estimate minus true price) without the sign, in cents a gallon.
 
 ## In short
@@ -10,6 +10,7 @@ All misses are averages of (estimate minus true price) without the sign, in cent
 | A place whose own price is published | Use that price. Nothing beats it. |
 | A state without a weekly price, with a city that has one (AZ, GA, IL, MD, MI, MO, PA, DC) | **New rule.** Half way between the region and that city. On 8 states with their own price hidden: 10.2 to 5.7 cents (2024 to 2026). |
 | Any other state without a weekly price (32) | **New rule.** The region, plus half of the difference in gas taxes. Small gain: 12.5 to 10.6 cents at 16 places. |
+| Diesel, every state but California, Alaska and Hawaii | **New rule.** The region plus all of the difference in diesel taxes. 8.7 to 5.7 cents at 22 states, on prices from 2008 to 2011. |
 | Alaska and Hawaii | The region plus the whole gap of Anchorage or Honolulu. Could not be tested away from those two cities, so no range is shown. |
 | A city or state whose newest week is missing | **New.** Its last price, moved by the wider area. 12.3 to 5.0 cents when 4 weeks late. The app used the region before. |
 | The user's own pump price moved by the area's change | Kept as it is. It is the best of the ways tested. |
@@ -124,6 +125,25 @@ Kept. The closest metros that can test it are 49 to 225 miles from an EIA city, 
 Inside 40 miles there is one pair, Washington and Baltimore (35 miles), where the city wins: 9.4 to 5.6. A 10, 20 or 30 mile rule can't be told apart
 with this data. **Nothing here shows how close Denver's average is to Boulder's pumps.** A price can jump when someone crosses the 40 mile line, or a
 state line near a city. The user's own price doesn't, because it stays with the area it started in.
+
+## Diesel (`test_diesel_states.py`)
+
+EIA has weekly diesel prices only for regions and California. Its monthly prices for 23 states end in February 2011, and nothing newer was found that is
+free and allowed. They leave taxes out, so each year's taxes were added back. Alaska is counted apart.
+
+| 22 states, average miss | Region | Half of the tax gap | All of it |
+|---|---|---|---|
+| Choosing, 2004 to 2007 | 7.6 | 6.0 | **4.9** |
+| Final, 2008 to February 2011 | 8.7 | 6.7 | **5.7** |
+| Final, within 10 cents | 65% | 75% | **85%** |
+
+- Gain 3.0 cents, 95% range over states 1.1 to 5.0. Better at 16 of 22. Illinois 20.7 to 8.4, New Jersey 20.3 to 8.4, New Hampshire 16.7 to 8.2.
+- Worse at 6, Pennsylvania most (4.2 to 12.0), then Connecticut (5.6 to 8.5).
+- Alaska got worse (32 to 37), and EIA's diesel survey leaves out Alaska and Hawaii. Both keep the West Coast's price, which is only a rough guess there.
+- No range is given. The proof is 16 years old, and diesel moved 11 to 19 cents a week in 2026.
+- Before December 2011 the West Coast without California is worked out from the whole West Coast and California.
+- EIA's tax total leaves out New York's prepaid sales tax. 17.5 cents are added from its note (`NOT_IN_DIESEL_TAX` in `common.py`).
+- Costs that are not in the tax table, such as Washington's and Oregon's carbon and fuel programs, are not in the estimate.
 
 ## Forecasts (`test_forecasts.py`, `check_forecast.py`)
 
