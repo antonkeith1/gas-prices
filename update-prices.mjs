@@ -1,10 +1,11 @@
-// Copies weekly average gas prices into prices.json, for the Gas Fund app to read.
-//   1. EIA, the US government source: 10 cities, 9 states, every region.
+// Copies weekly average gas and diesel prices into prices.json, for the Gas Fund app to read.
+//   1. EIA, the US government source: 10 cities, 9 states, every region. Diesel: California, every region.
 //   2. If EIA doesn't answer: the St. Louis Fed (FRED), which has EIA's prices for 5 regions and the US.
 //   3. Beside those, the monthly average of 14 more cities from the Bureau of Labor Statistics (BLS), which needs no key.
 //      If BLS doesn't answer, the months already in the file stay.
 //   4. From all of these, an estimate for each state without a weekly price (estimates.mjs).
-//   5. If neither EIA nor FRED answers: prices.json stays as it was, and the run fails so GitHub sends an email.
+//   5. If only diesel doesn't answer, its weeks already in the file stay.
+//   6. If neither EIA nor FRED answers: prices.json stays as it was, and the run fails so GitHub sends an email.
 // Keys come from the repository secrets EIA_API_KEY and FRED_API_KEY and are never written anywhere.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -13,6 +14,8 @@ import { modelNote, stateEstimates } from './estimates.mjs';
 const FILE = 'prices.json';
 const WEEKS = 52; // EIA sends at most 5,000 prices at a time, which is 57 weeks of these fuels and areas
 const FUELS = { EPMR: 'regular', EPMM: 'midgrade', EPMP: 'premium' };
+const DIESEL = 'EPD2D'; // asked for by itself, because of the 5,000
+const DIESEL_AREAS = ['SCA', 'R1X', 'R1Y', 'R1Z', 'R10', 'R20', 'R30', 'R40', 'R5XCA', 'R50', 'NUS']; // all that EIA has
 const AREAS = [
   'YBOS', 'YORD', 'YCLE', 'YDEN', 'Y44HO', 'Y05LA', 'YMIA', 'Y35NY', 'Y05SF', 'Y48SE', // cities
   'SCA', 'SCO', 'SFL', 'SMA', 'SMN', 'SNY', 'SOH', 'STX', 'SWA', // states
@@ -53,18 +56,23 @@ async function tryThreeTimes(name, job) {
 
 const emptyAreas = (weeks) => Object.fromEntries(AREAS.map((a) => [a, Object.fromEntries(Object.values(FUELS).map((fuel) => [fuel, weeks.map(() => null)]))]));
 
-function fromEia() {
+const askEia = (products, areas) => {
   const rows = read('https://api.eia.gov/v2/petroleum/pri/gnd/data/', [
     ['api_key', EIA_API_KEY],
     ['frequency', 'weekly'],
     ['data[0]', 'value'],
-    ...Object.keys(FUELS).map((f) => ['facets[product][]', f]),
-    ...AREAS.map((a) => ['facets[duoarea][]', a]),
+    ...products.map((p) => ['facets[product][]', p]),
+    ...areas.map((a) => ['facets[duoarea][]', a]),
     ['sort[0][column]', 'period'],
     ['sort[0][direction]', 'desc'],
-    ['length', String((WEEKS + 2) * AREAS.length * Object.keys(FUELS).length)],
+    ['length', String((WEEKS + 2) * areas.length * products.length)],
   ]).response?.data;
   if (!rows?.length) throw new Error('No prices came back.');
+  return rows;
+};
+
+function fromEia() {
+  const rows = askEia(Object.keys(FUELS), AREAS);
   const weeks = [...new Set(rows.map((r) => r.period))].sort().reverse().slice(0, WEEKS);
   const areas = emptyAreas(weeks);
   for (const { period, duoarea, product, value } of rows) {
@@ -74,11 +82,23 @@ function fromEia() {
   return { via: 'EIA', weeks, areas };
 }
 
+// Puts diesel beside the gas of the same weeks. Without an answer the weeks that were in the file stay
+function withDiesel(result, rows, before) {
+  for (const area of DIESEL_AREAS) {
+    result.areas[area].diesel = result.weeks.map((week) => {
+      const now = Number(rows?.find((r) => r.duoarea === area && r.period === week)?.value);
+      return isPrice(now) ? now : before?.areas[area]?.diesel?.[before.weeks.indexOf(week)] ?? null;
+    });
+  }
+  return result;
+}
+
 // Adds the newest weeks for the regions. Cities and states keep the weeks they already have
 function fromFred(before) {
   const found = [];
+  const diesel = [];
   for (const [area, code] of Object.entries(FRED)) {
-    for (const [fuel, name] of [['regular', 'GASREG'], ['midgrade', 'GASMID'], ['premium', 'GASPRM']]) {
+    for (const [fuel, name] of [['regular', 'GASREG'], ['midgrade', 'GASMID'], ['premium', 'GASPRM'], ['diesel', 'GASDES']]) {
       const { observations } = read('https://api.stlouisfed.org/fred/series/observations', [
         ['series_id', name + code + 'W'],
         ['api_key', FRED_API_KEY],
@@ -87,7 +107,10 @@ function fromFred(before) {
         ['limit', String(WEEKS)],
       ]);
       if (!observations?.length) throw new Error('No prices came back for ' + name + code + 'W.');
-      for (const { date, value } of observations) if (isPrice(Number(value))) found.push({ area, fuel, week: date, price: Number(value) });
+      for (const { date, value } of observations) {
+        if (fuel === 'diesel') diesel.push({ duoarea: area, period: date, value });
+        else if (isPrice(Number(value))) found.push({ area, fuel, week: date, price: Number(value) });
+      }
     }
   }
   const weeks = [...new Set([...(before?.weeks || []), ...found.map((f) => f.week)])].sort().reverse().slice(0, WEEKS);
@@ -98,7 +121,7 @@ function fromFred(before) {
     }
   }
   for (const { area, fuel, week, price } of found) if (weeks.includes(week)) areas[area][fuel][weeks.indexOf(week)] = price;
-  return { via: 'FRED', weeks, areas };
+  return withDiesel({ via: 'FRED', weeks, areas }, diesel, before);
 }
 
 // The newest month of each city and fuel: { S35D: { regular: { month: '2026-11', value: 3.41 }, ... } }
@@ -132,8 +155,10 @@ const old = (() => { try { return readFileSync(FILE, 'utf8'); } catch { return '
 const before = old ? JSON.parse(old) : null;
 
 let result = null;
-if (EIA_API_KEY) result = await tryThreeTimes('EIA', fromEia);
-else console.log('EIA skipped: there is no EIA_API_KEY secret.');
+if (EIA_API_KEY) {
+  result = await tryThreeTimes('EIA', fromEia);
+  if (result) withDiesel(result, await tryThreeTimes('EIA diesel', () => askEia([DIESEL], DIESEL_AREAS)), before);
+} else console.log('EIA skipped: there is no EIA_API_KEY secret.');
 if (!result && FRED_API_KEY) result = await tryThreeTimes('FRED', () => fromFred(before));
 else if (!result) console.log('FRED skipped: there is no FRED_API_KEY secret.');
 
@@ -168,6 +193,6 @@ try {
 } catch (e) {
   console.log('No state estimates this time. ' + e.message);
 }
-writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline prices, and U.S. Bureau of Labor Statistics (BLS), monthly average prices (metros)', ...result, metros, blsRead, ...estimates }) + '\n');
-console.log(`Prices from ${result.via}. Newest week: ${result.weeks[0]}. Cities from BLS: ${Object.keys(metros).length}, newest month: ${Object.values(metros).map((m) => m.regular?.month || '').sort().pop()}`);
+writeFileSync(FILE, JSON.stringify({ source: 'U.S. Energy Information Administration (EIA), weekly retail gasoline and diesel prices, and U.S. Bureau of Labor Statistics (BLS), monthly average prices (metros)', ...result, metros, blsRead, ...estimates }) + '\n');
+console.log(`Prices from ${result.via}. Newest week: ${result.weeks[0]}, US diesel then: ${result.areas.NUS.diesel[0]}. Cities from BLS: ${Object.keys(metros).length}, newest month: ${Object.values(metros).map((m) => m.regular?.month || '').sort().pop()}`);
 console.log(`States estimated: ${Object.keys(estimates.states || {}).length}`);

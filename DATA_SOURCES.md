@@ -5,6 +5,7 @@ Reviewed December 27, 2026, by reading the pages linked here. This is not legal 
 | Data | Where | Permission | Used in |
 |---|---|---|---|
 | Weekly retail gasoline prices (form EIA-878), 29 areas, 3 grades | https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm and the EIA API | US government work, public domain. Name EIA and the date | `prices.json`, all tests |
+| Weekly retail diesel prices (form EIA-888), 5 regions, the 3 parts of the East Coast, the West Coast without California, California and the US | https://www.eia.gov/dnav/pet/pet_pri_gnd_dcus_nus_w.htm and the EIA API | The same | `diesel` in `prices.json` |
 | State gasoline taxes and fees, twice a year | https://www.eia.gov/petroleum/marketing/monthly/xls/fueltaxes.xlsx | The same | `state-facts.json` |
 | State Energy Data System, yearly prices and spending (MGTCD, MGTCV) | https://www.eia.gov/state/seds/ | The same | Gallons for weights in `state-facts.json`. Its prices are only in tests |
 | Weekly gasoline stocks and refinery use | https://www.eia.gov/dnav/pet/pet_sum_sndw_dcus_nus_w.htm | The same | Tests only |
