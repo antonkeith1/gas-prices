@@ -1,7 +1,7 @@
 # How the estimates get into the app
 
 1. `.github/workflows/update-prices.yml` runs `node update-prices.mjs` Monday to Wednesday evening, as before.
-2. It reads EIA (1 request) and BLS (3 requests), checks them, and calls `estimates.mjs`, which needs no internet and no add-ons.
+2. It reads EIA (2 requests, the second for diesel) and BLS (3 requests), checks them, and calls `estimates.mjs`, which needs no internet and no add-ons.
 3. Everything goes into `prices.json`. jsDelivr and GitHub deliver it, and the phone keeps the last copy for when it is offline.
 4. The app (`src/logic/gas-prices.js`, `estimateHere`) picks the most local price and shows it in `src/screens/gas-near-me.js`.
 
@@ -26,6 +26,7 @@ because it adds about 9 KB with the cities, always matches its prices, and is on
 | BLS | The last month of each city stays. After 6 months the tax rule takes over |
 | `state-facts.json`, or an estimate that makes no sense | Prices are saved without estimates |
 | `states` in the app's file | The app shows the region's price, as before |
+| Diesel, when EIA doesn't send it | Gas is still saved. Diesel keeps the weeks it had |
 | One area's newest week | Its last price, moved by the wider area |
 | Internet on the phone | The last file, with its date. Trips and fill-ups never wait for prices |
 
@@ -48,7 +49,7 @@ address ran out after a few requests. The job tries 3 times and three evenings a
 
 ## Cost
 
-Nothing new to pay. The job uses 4 requests a run and a few seconds. `prices.json` grows from 29 to about 37 KB. The phone does one addition.
+Nothing new to pay. The job uses 5 requests a run and a few seconds. `prices.json` grows from 29 to about 37 KB. The phone does one addition.
 
 ## Not changed
 

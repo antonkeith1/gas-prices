@@ -45,17 +45,19 @@ test('ranges are there for each kind and fuel', () => {
 });
 
 // The whole job, with a stand-in for curl
-function job({ eia = true, bls = true, noFacts, before } = {}) {
+function job({ eia = true, diesel = true, bls = true, noFacts, before } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'gas-'));
   for (const f of ['update-prices.mjs', 'estimates.mjs', ...(noFacts ? [] : ['state-facts.json'])]) cpSync(path.join(here, f), path.join(dir, f));
   if (before) writeFileSync(path.join(dir, 'prices.json'), before);
   const products = { EPMR: 3, EPMM: 3.5, EPMP: 3.9 };
   const areas = [...Object.keys(file().areas), 'R10', 'R50'];
   const rows = areas.flatMap((duoarea) => weeks.flatMap((period) => Object.entries(products).map(([product, value]) => ({ period, duoarea, product, value: String(value) }))));
+  const diesels = ['NUS', 'R40', 'SCA', 'YDEN'].flatMap((duoarea) => weeks.map((period) => ({ period, duoarea, product: 'EPD2D', value: period === '2026-12-14' ? '99' : '4.5' })));
   const answer = (code) => ({ status: 'REQUEST_SUCCEEDED', message: [], Results: { series: ['S23B', 'S48A'].map((c) => ({ seriesID: 'APU' + c + code, data: [{ year: '2026', period: 'M11', value: '3.4' }] })) } });
   writeFileSync(path.join(dir, 'eia.json'), eia ? JSON.stringify({ response: { data: rows } }) : '<html>Access Denied');
+  writeFileSync(path.join(dir, 'diesel.json'), diesel ? JSON.stringify({ response: { data: diesels } }) : '<html>Access Denied');
   for (const c of [74714, 74715, 74716]) writeFileSync(path.join(dir, c + '.json'), bls ? JSON.stringify(answer(c)) : '<html>no');
-  writeFileSync(path.join(dir, 'curl'), `#!/bin/sh\ncase "$*" in *7471[456]*) for c in 74714 74715 74716; do case "$*" in *$c*) cat ${dir}/$c.json; esac; done;; *) cat > /dev/null; cat ${dir}/eia.json;; esac\n`);
+  writeFileSync(path.join(dir, 'curl'), `#!/bin/sh\ncase "$*" in *7471[456]*) for c in 74714 74715 74716; do case "$*" in *$c*) cat ${dir}/$c.json; esac; done;; *) case "$(cat)" in *EPD2D*) cat ${dir}/diesel.json;; *) cat ${dir}/eia.json;; esac;; esac\n`);
   chmodSync(path.join(dir, 'curl'), 0o755);
   const src = path.join(dir, 'update-prices.mjs');
   writeFileSync(src, readFileSync(src, 'utf8').replace('20000', '1')); // no waiting between tries
@@ -97,4 +99,21 @@ test('no tax file: prices are still written, without estimates', () => {
   assert.equal(status, 0);
   assert.equal(out.states, undefined);
   assert.equal(out.areas.NUS.regular[0], 3);
+});
+test('diesel sits beside gas, only where EIA has it, and wrong prices are left out', () => {
+  const { areas, states } = job().out;
+  assert.deepEqual(areas.R40.diesel, weeks.map((w) => (w === '2026-12-14' ? null : 4.5)));
+  assert.ok(!Object.entries(areas).some(([a, fuels]) => 'diesel' in fuels && /^Y|^S(?!CA)/.test(a)));
+  assert.equal(areas.R40.regular[0], 3);
+  assert.equal(states.MI.diesel, undefined);
+});
+test('no diesel answer: gas is still new, and diesel keeps the weeks it had', () => {
+  const before = job().out;
+  before.weeks = ['2026-12-14', '2026-12-07'];
+  for (const a of Object.values(before.areas)) for (const f of Object.keys(a)) a[f] = [4.4, 4.3];
+  const { status, out } = job({ diesel: false, before: JSON.stringify(before) });
+  assert.equal(status, 0);
+  assert.equal(out.areas.NUS.regular[0], 3);
+  assert.deepEqual(out.areas.NUS.diesel.slice(0, 4), [null, 4.4, 4.3, null]);
+  assert.equal(job({ diesel: false }).status, 0);
 });
